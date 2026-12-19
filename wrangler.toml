@@ -1,0 +1,4 @@
+# Cloudflare Pages — o deploy publica a pasta gerada pelo `next build`.
+name = "web-pages"
+pages_build_output_dir = "out"
+compatibility_date = "2026-12-01"

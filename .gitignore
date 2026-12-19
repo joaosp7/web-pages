@@ -1,0 +1,18 @@
+# dependências
+node_modules/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+
+# artefatos sincronizados (gerados a partir de artifacts/ no build)
+public/artifacts/
+
+# Cloudflare
+.wrangler/
+
+# ambiente / sistema
+.env*.local
+.DS_Store
+*.log

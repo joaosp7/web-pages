@@ -22,6 +22,29 @@ artifacts/meu-artefato.html
 
 Publica em `/artifacts/meu-artefato/` do mesmo jeito.
 
+## Agrupar em pastas (blocos)
+
+Para separar os artefatos em blocos, crie uma pasta de grupo e coloque os
+artefatos dentro dela:
+
+```
+artifacts/
+  neovim/
+    atalhos/index.html
+    plugins.html
+  jogos/
+    snake/index.html
+  solto/index.html        ← sem grupo, aparece no bloco "Geral"
+```
+
+- Publica em `/artifacts/neovim/atalhos/`, `/artifacts/jogos/snake/` etc.
+- No índice da home, cada pasta vira uma seção com o nome da pasta
+  (`neovim` → “Neovim”, `meus-jogos` → “Meus Jogos”).
+- É um nível só de grupo: pasta dentro de pasta de grupo sem `index.html`
+  é ignorada.
+- Enquanto não houver nenhuma pasta de grupo, o índice é uma lista única,
+  sem seções.
+
 ## meta.json (opcional)
 
 Sem ele, o título vem do `<title>` do HTML e a descrição do

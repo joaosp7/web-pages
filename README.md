@@ -13,7 +13,9 @@ automaticamente a partir da pasta `artifacts/`.
    artifacts/meu-artefato/index.html
    ```
 
-   (ou um arquivo solto: `artifacts/meu-artefato.html`)
+   (ou um arquivo solto: `artifacts/meu-artefato.html`; ou agrupado numa
+   pasta/bloco: `artifacts/grupo/meu-artefato/index.html`, que aparece numa
+   seção própria do índice e publica em `/artifacts/grupo/meu-artefato/`)
 
 2. Faça commit e push. Pronto.
 

@@ -83,6 +83,19 @@ h1 {
   outline-offset: 1px;
 }
 
+.toc-group + .toc-group {
+  margin-top: 36px;
+}
+
+.toc-group-title {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
 .toc {
   list-style: none;
   margin: 0;

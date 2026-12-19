@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Referência pesquisável dos atalhos personalizados da minha configuração do Neovim — 41 atalhos e comandos em 12 seções.">
+<title>Atalhos do Neovim</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f4ec;--card:#fffdf6;--ink:#1d2a22;--muted:#5c6a60;--line:#e2ddcc;--accent:#1f7a4d;--kbd-bg:#1d2a22;--kbd-ink:#f4efe4;--amber:#fff3d6;--amber-line:#e8c87a}
+@media(prefers-color-scheme:dark){:root{--bg:#101613;--card:#18201b;--ink:#ece7d8;--muted:#a7b3a9;--line:#2a352d;--accent:#5fc98d;--kbd-bg:#ece7d8;--kbd-ink:#18201b;--amber:#2c2412;--amber-line:#8a6d2f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
+main{max-width:860px;margin:0 auto;padding:40px 20px 64px}
+.meta{font-size:13px;color:var(--muted)}a{color:var(--accent)}
+h1{font-size:38px;margin:8px 0 4px;letter-spacing:-.02em}.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:16px 0}
+.card h2{margin:0 0 12px;font-size:20px}.badge{font-size:12px;color:var(--muted);font-weight:500;margin-left:8px}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 10px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-top:none}
+kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--kbd-bg);color:var(--kbd-ink);padding:2px 8px;border-radius:6px;font-size:13px;white-space:nowrap}
+.mode{display:inline-block;min-width:26px;text-align:center;border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600}
+.note{color:var(--muted);font-size:14px;margin:10px 0 0}.tag{font-size:11px;background:var(--amber);border:1px solid var(--amber-line);border-radius:999px;padding:1px 8px;margin-left:8px;white-space:nowrap}
+.banner{background:var(--amber);border:1px solid var(--amber-line);border-radius:16px;padding:16px 22px;margin:16px 0}
+.banner ul{margin:6px 0 0;padding-left:20px}
+.searchbar{position:sticky;top:0;background:var(--bg);padding:14px 0 10px;z-index:2}
+.searchbar input{width:100%;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
+.count{font-size:13px;color:var(--muted);margin-top:8px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 28px;font-size:14px}
+@media(max-width:640px){.legend{grid-template-columns:1fr}h1{font-size:30px}td,th{padding:7px 6px}}
+footer{color:var(--muted);font-size:13px;margin-top:28px}
+@media print{.searchbar{display:none}}
+</style>
+</head>
+<body>
+<main>
+<p class="meta">Fonte: <a href="https://github.com/joaosp7/nvim/blob/main/KEYBINDINGS.md">joaosp7/nvim · KEYBINDINGS.md</a> · conferido em 8 dez 2026</p>
+<h1>Atalhos do Neovim</h1>
+<p class="sub">Referência dos atalhos personalizados desta configuração. <kbd>&lt;leader&gt;</kbd> = Space · <b>N</b> normal · <b>I</b> inserção · <b>T</b> terminal · <b>V</b> visual</p>
+
+<section class="card">
+<h2>Como ler os atalhos — legenda das teclas</h2>
+<p class="note" style="margin:0 0 12px">O que está entre &lt; &gt; não se digita letra por letra: é uma tecla especial ou uma combinação que você aperta ao mesmo tempo. O que está fora de &lt; &gt; você digita uma tecla depois da outra, na ordem.</p>
+<div class="legend" id="legend"></div>
+<p class="note">Resumindo: <kbd>&lt;C-v&gt;</kbd> não é digitar &lt;, C, -, v, &gt; — é só Ctrl + V ao mesmo tempo. E <kbd>&lt;leader&gt;w</kbd> é Space, depois W, um de cada vez.</p>
+</section>
+
+<div class="banner"><strong>Novo em dez</strong>
+<ul>
+<li>Navegação entre janelas com <kbd>&lt;C-h/j/k/l&gt;</kbd> e Ctrl + setas</li>
+<li>Splits: <kbd>&lt;C-v&gt;</kbd> vertical e <kbd>&lt;C-s&gt;</kbd> horizontal; bloco visual em <kbd>&lt;C-q&gt;</kbd></li>
+<li>Statusline personalizada</li>
+<li>Tree-sitter migrado para a branch main (Neovim 0.12)</li>
+<li>nvim-autopairs adicionado</li>
+</ul></div>
+
+<div class="searchbar">
+<input id="q" type="search" aria-label="Buscar atalho por tecla ou ação" placeholder="Buscar por tecla ou ação… ex.: <leader>ff, salvar, split">
+<div class="count" id="count"></div>
+</div>
+
+<div id="sections"></div>
+<p id="empty" class="card" hidden><strong>Nada encontrado.</strong><br><span class="note">Tente outro termo — por exemplo &lt;leader&gt;, &lt;C-, “salvar” ou “janela”.</span></p>
+
+<footer>Gerado a partir de <a href="https://github.com/joaosp7/nvim/blob/main/KEYBINDINGS.md">KEYBINDINGS.md</a> em joaosp7/nvim, conferido em 8 dez 2026. &lt;leader&gt; = Space · N normal · I inserção · T terminal · V visual. · <a href="/">← voltar ao índice</a></footer>
+</main>
+<script>
+const LEGEND=[
+["<C-v>","Ctrl + V — segure Ctrl e aperte V juntos. O C vem de Control: <C-s> = Ctrl + S, <C-t> = Ctrl + T, <C-q> = Ctrl + Q."],
+["<leader>","Barra de espaço nesta configuração. Ex.: <leader>ff = Space, depois F, depois F."],
+["<C-h/j/k/l>","Ctrl + H / J / K / L — direção no Vim: H esquerda, J baixo, K cima, L direita."],
+["<C-Left>","Ctrl + seta — Left / Right / Up / Down (← → ↑ ↓)."],
+["<C-Space>","Ctrl + barra de espaço."],
+["<CR>","Enter — a tecla de confirmar (CR = Carriage Return)."],
+["<S-…> <A-…>","Shift + … e Alt + … (A também aparece como M = Meta/Alt). Ex.: <S-x> = Shift + X."],
+["K / gd / jk","Letras sem < > — digite exatamente como está: gd é G depois D; K maiúsculo é Shift+K."],
+["[d / ]d","[ = anterior e ] = próximo: [d diagnóstico anterior, ]d próximo; idem [c / ]c nos hunks do Git."],
+[":Mason","Comando — aperte :, digite Mason e confirme com Enter."]];
+const S=[
+["Core",[["N","<leader>w","Salvar arquivo"],["N","<leader>q","Fechar janela atual"],["N","<leader>pv","Abrir explorador padrão (netrw)"]]],
+["Janelas",[["N","<C-h> / <C-Left>","Ir para a janela da esquerda","Novo em dez"],["N","<C-j> / <C-Down>","Ir para a janela de baixo","Novo em dez"],["N","<C-k> / <C-Up>","Ir para a janela de cima","Novo em dez"],["N","<C-l> / <C-Right>","Ir para a janela da direita","Novo em dez"],["N","<C-v>","Split vertical (lado a lado)","Novo em dez"],["N","<C-s>","Split horizontal (em cima e embaixo)","Novo em dez"]],
+["O modo visual em bloco, que no Vim fica no <C-v>, continua disponível pelo <C-q>.","Os atalhos padrão do Vim continuam funcionando: <C-w>c (fechar janela), <C-w>o (fechar as outras) e <C-w>= (igualar tamanhos)."]],
+["Telescope",[["N","<leader>ff","Buscar arquivos"],["N","<leader>fg","Buscar texto no projeto"],["N","<leader>fb","Listar buffers"],["N","<leader>fh","Buscar na documentação do Neovim"]]],
+["Neo-tree",[["N","<leader>e","Abrir/fechar Neo-tree"]],["Arquivos ocultos e arquivos ignorados pelo Git estão visíveis no Neo-tree."]],
+["LSP",[["N","gd","Ir para definição"],["N","gr","Listar referências"],["N","K","Mostrar documentação/hover"],["N","<leader>rn","Renomear símbolo"],["N","<leader>ca","Executar code action"],["N","<leader>ld","Mostrar diagnóstico na posição"],["N","[d","Diagnóstico anterior"],["N","]d","Próximo diagnóstico"],["N","<leader>sh","Alternar entre fonte e header (C/C++, somente com clangd)"]],
+["Estes atalhos são ativados somente quando existe um LSP conectado ao buffer."]],
+["nvim-cmp",[["I","<C-Space>","Abrir sugestões"],["I","<CR>","Confirmar sugestão selecionada"],["I","<C-n>","Próxima sugestão"],["I","<C-p>","Sugestão anterior"]],
+["<C-Space> significa pressionar Ctrl e Space simultaneamente."]],
+["Terminal — Toggleterm",[["Qualquer","<C-t>","Abrir/fechar terminal"],["T","jk","Sair do modo terminal"]]],
+["Git — Gitsigns",[["N","]c","Ir para o próximo hunk"],["N","[c","Ir para o hunk anterior"],["N","<leader>hp","Mostrar preview do hunk atual"],["N","<leader>hd","Mostrar diff do arquivo atual"],["N/V","<leader>hs","Fazer stage do hunk"],["N/V","<leader>hr","Reverter o hunk"],["N","<leader>hb","Mostrar blame da linha atual"]],
+["Estes atalhos são ativados em buffers acompanhados pelo Git.","Os sinais na coluna lateral indicam linhas adicionadas, modificadas, removidas ou não rastreadas."]],
+["Git — Diffview",[["N","<leader>gd","Abrir diff de todos os arquivos alterados"],["N","<leader>dc","Fechar Diffview"],["N","<leader>gh","Abrir histórico de arquivos"]]],
+["Auto-save",[["",":ASToggle","Alternar auto-save"]],
+["Não há atalho de teclado configurado; o auto-save é automático e aguarda 3 segundos após a última alteração. Sair do modo de inserção para o normal também dispara o salvamento agendado."]],
+["Mason",[["",":Mason","Visualizar e gerenciar os servidores LSP"]],
+["Não há atalho de teclado configurado."]],
+["Plugins sem atalhos próprios",[["","","Edge — tema"],["","","Tree-sitter — highlighting e parsing","main · Neovim 0.12"],["","","plenary.nvim — biblioteca de suporte"],["","","cmp-nvim-lsp — integração entre LSP e autocomplete"],["","","nui.nvim — componentes de interface"],["","","nvim-web-devicons — ícones"],["","","nvim-autopairs","Novo em dez"]],
+["Funcionam automaticamente ou não possuem atalhos personalizados. Statusline personalizada — sem atalho próprio."]]
+];
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+document.getElementById("legend").innerHTML=LEGEND.map(([k,v])=>`<div><kbd>${esc(k)}</kbd> — ${esc(v)}</div>`).join("");
+const wrap=document.getElementById("sections");
+let total=0;
+S.forEach(([title,rows,notes],i)=>{
+  const counted=i<11?rows.length:0; total+=counted;
+  const sec=document.createElement("section");sec.className="card";sec.dataset.title=title;
+  sec.innerHTML=`<h2>${esc(title)}<span class="badge">${counted?counted+(counted===1?" atalho":" atalhos"):(i<11?"":"")}</span></h2>`+
+   `<table><thead><tr><th>Modo</th><th>Atalho</th><th>Ação</th></tr></thead><tbody>`+
+   rows.map(([m,k,a,t])=>`<tr><td>${m?`<span class="mode">${esc(m)}</span>`:""}</td><td>${k?`<kbd>${esc(k)}</kbd>`:""}</td><td>${esc(a)}${t?`<span class="tag">${esc(t)}</span>`:""}</td></tr>`).join("")+
+   `</tbody></table>`+(notes||[]).map(n=>`<p class="note">${esc(n)}</p>`).join("");
+  wrap.appendChild(sec);
+});
+const count=document.getElementById("count"),q=document.getElementById("q"),empty=document.getElementById("empty");
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function apply(){
+  const terms=norm(q.value).split(/\s+/).filter(Boolean);let found=0;
+  document.querySelectorAll("#sections .card").forEach(sec=>{
+    let any=false;
+    sec.querySelectorAll("tbody tr").forEach(tr=>{
+      const hay=norm(sec.dataset.title+" "+tr.textContent);
+      const show=terms.every(t=>hay.includes(t));
+      tr.hidden=!show; if(show){any=true;found++;}
+    });
+    sec.hidden=!any;
+  });
+  empty.hidden=found>0;
+  count.textContent=terms.length?`${found} atalho(s) encontrado(s)`:`${total} atalhos e comandos · ${S.length} seções`;
+}
+q.addEventListener("input",apply);apply();
+</script>
+</body>
+</html>

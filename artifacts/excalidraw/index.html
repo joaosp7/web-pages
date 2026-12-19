@@ -1,0 +1,569 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Canvas infinito do Excalidraw</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: coluna de leitura estreita; a demo e os blocos de código quebram para uma medida mais larga. */
+:root {
+  --bg: #fbfbfd;
+  --surface: #f1f1f7;
+  --ink: #1d1c2b;
+  --muted: #62607a;
+  --line: #dcdbe8;
+  --scene: #6965db;        /* coordenadas de cena: o violeta de seleção do Excalidraw */
+  --scene-soft: #e6e5fb;
+  --view: #b45309;         /* coordenadas de viewport */
+  --view-soft: #fbeedc;
+  --shape-a: #1971c2;
+  --shape-b: #2f9e44;
+  --shape-c: #e03131;
+  --grid: #e3e2ee;
+  --grid-bold: #c9c8dc;
+  --code-bg: #f4f4f9;
+  --comment: #7b7994;
+  --tok-kw: #8a3fc4; --tok-fn: #1f5fbf; --tok-num: #b0520a; --tok-str: #2b7a3d; --tok-prop: #0e7490;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --read: 43rem;
+  --wide: 62rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141d; --surface: #1e1d29; --ink: #ecebf5; --muted: #a09eb8; --line: #33314a;
+    --scene: #a8a5ff; --scene-soft: #2a2852; --view: #f0a94e; --view-soft: #3b2c14;
+    --shape-a: #56a2e8; --shape-b: #5fc373; --shape-c: #f47a7a;
+    --grid: #232230; --grid-bold: #34324a; --code-bg: #1b1a26; --comment: #8a88a6;
+    --tok-kw: #c79bf2; --tok-fn: #7fb4f5; --tok-num: #f0a868; --tok-str: #86d397; --tok-prop: #6fd0e0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141d; --surface: #1e1d29; --ink: #ecebf5; --muted: #a09eb8; --line: #33314a;
+  --scene: #a8a5ff; --scene-soft: #2a2852; --view: #f0a94e; --view-soft: #3b2c14;
+  --shape-a: #56a2e8; --shape-b: #5fc373; --shape-c: #f47a7a;
+  --grid: #232230; --grid-bold: #34324a; --code-bg: #1b1a26; --comment: #8a88a6;
+    --tok-kw: #c79bf2; --tok-fn: #7fb4f5; --tok-num: #f0a868; --tok-str: #86d397; --tok-prop: #6fd0e0;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 400 1.0625rem/1.65 var(--font-body);
+  padding-block: 3rem 5rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { display: flex; flex-direction: column; gap: 3.5rem; }
+section, header { display: flex; flex-direction: column; gap: 1.1rem; min-width: 0; }
+section > *, header > * { width: 100%; max-width: var(--read); margin: 0 auto; min-width: 0; }
+section > .wide, header > .wide { max-width: var(--wide); }
+
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.12; }
+h1 { font-size: clamp(2.1rem, 6vw, 3.4rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.5rem, 3.6vw, 2rem); font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 1.15rem; font-weight: 500; margin-top: 0.6rem; }
+p, h1, h2, h3 { margin-block: 0; }
+h3 { margin-top: 0.6rem; }
+.lede { font-size: 1.2rem; color: var(--muted); }
+.eyebrow { font: 500 0.78rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+a { color: var(--scene); text-underline-offset: 0.18em; }
+a:focus-visible, button:focus-visible, canvas:focus-visible { outline: 2px solid var(--scene); outline-offset: 2px; }
+code { font-family: var(--font-mono); font-size: 0.9em; }
+p code, li code, td code { background: var(--code-bg); padding: 0.08em 0.32em; border-radius: 4px; }
+.s { color: var(--scene); font-weight: 500; }
+.v { color: var(--view); font-weight: 500; }
+ul, ol { margin: 0 auto; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 0.45rem; }
+
+/* blocos de código */
+figure.code { margin: 0 auto; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--code-bg); }
+figure.code figcaption { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; justify-content: space-between; padding: 0.5rem 0.9rem; border-bottom: 1px solid var(--line); font: 400 0.78rem/1.4 var(--font-mono); color: var(--muted); }
+figure.code figcaption a { color: var(--muted); }
+figure.code pre { margin: 0; padding: 0.9rem; overflow-x: auto; font: 400 0.84rem/1.6 var(--font-mono); tab-size: 2; }
+figure.code .hljs-comment { color: var(--comment); font-style: italic; }
+figure.code .hljs-keyword, figure.code .hljs-literal, figure.code .hljs-variable.language_ { color: var(--tok-kw); }
+figure.code .hljs-title, figure.code .hljs-built_in { color: var(--tok-fn); }
+figure.code .hljs-number { color: var(--tok-num); }
+figure.code .hljs-string { color: var(--tok-str); }
+figure.code .hljs-attr, figure.code .hljs-property { color: var(--tok-prop); }
+
+/* fórmulas */
+.formula { font: 500 1rem/1.7 var(--font-mono); background: var(--surface); border-radius: 8px; padding: 0.9rem 1.1rem; overflow-x: auto; white-space: nowrap; }
+
+/* demo */
+.demo { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.demo-stage { position: relative; height: clamp(300px, 52vh, 460px); }
+.demo canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.demo canvas.grabbing { cursor: grabbing; }
+.demo-tools { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+.demo-tools button {
+  font: 500 0.85rem/1 var(--font-body); color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem 0.7rem; min-width: 2.2rem; cursor: pointer;
+}
+.demo-tools button:hover { border-color: var(--scene); }
+.demo-tools button.alert { background: var(--scene); border-color: var(--scene); color: var(--bg); }
+.demo-tools output { font: 500 0.85rem/1 var(--font-mono); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem 0.6rem; min-width: 4.2rem; text-align: center; }
+.readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1px; background: var(--line); border-top: 1px solid var(--line); margin: 0; }
+.readout div { background: var(--bg); padding: 0.6rem 0.9rem; min-width: 0; }
+.readout dt { font: 500 0.7rem/1.3 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.readout dd { margin: 0.15rem 0 0; font: 500 0.95rem/1.3 var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hint { font-size: 0.9rem; color: var(--muted); }
+
+/* pipeline */
+ol.pipeline { list-style: none; padding: 0; gap: 0; counter-reset: step; border-left: 2px solid var(--line); margin-left: max(0.6rem, calc((100% - var(--read)) / 2 + 0.6rem)); }
+ol.pipeline li { counter-increment: step; position: relative; padding: 0.55rem 0 0.55rem 1.6rem; }
+ol.pipeline li::before {
+  content: counter(step); position: absolute; left: -0.8rem; top: 0.6rem; width: 1.5rem; height: 1.5rem;
+  border-radius: 50%; background: var(--bg); border: 2px solid var(--scene); color: var(--scene);
+  font: 500 0.75rem/1.3rem var(--font-mono); text-align: center;
+}
+ol.pipeline strong { font-weight: 600; }
+
+/* tabela de arquivos */
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+th, td { text-align: left; padding: 0.6rem 0.8rem 0.6rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 0.72rem/1.3 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+td:first-child { white-space: nowrap; font-family: var(--font-mono); font-size: 0.82rem; }
+footer { max-width: var(--read); margin: 3.5rem auto 0; font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 1rem; }
+</style>
+
+<main>
+<header>
+  <p class="eyebrow">excalidraw/excalidraw · commit 701b901 · 5 nov 2026</p>
+  <h1>O canvas infinito do Excalidraw é uma janela e três números</h1>
+  <p class="lede">Não existe uma superfície gigante sendo rolada. O <code>&lt;canvas&gt;</code> tem exatamente o tamanho da tela. O que muda é uma câmera guardada em três campos do estado: <code>scrollX</code>, <code>scrollY</code> e <code>zoom</code>. Todo o resto do recurso é aritmética em cima deles.</p>
+</header>
+
+<section aria-labelledby="demo-h">
+  <h2 id="demo-h">Experimente a mecânica</h2>
+  <p>Esta demo reimplementa, em poucas linhas, as mesmas fórmulas do Excalidraw. Arraste para mover. Use os botões ou <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + roda (ou pinça) para dar zoom ancorado no cursor.</p>
+  <div class="demo wide">
+    <div class="demo-stage">
+      <canvas id="stage" tabindex="0" aria-label="Demonstração do canvas infinito: arraste para mover, Ctrl ou Cmd mais roda para dar zoom"></canvas>
+      <div class="demo-tools">
+        <button id="zoom-out" type="button" aria-label="Diminuir zoom">−</button>
+        <output id="zoom-label" for="zoom-out zoom-in">100%</output>
+        <button id="zoom-in" type="button" aria-label="Aumentar zoom">+</button>
+        <button id="back" type="button">Voltar ao conteúdo</button>
+      </div>
+    </div>
+    <dl class="readout">
+      <div><dt>scrollX</dt><dd id="r-sx">0</dd></div>
+      <div><dt>scrollY</dt><dd id="r-sy">0</dd></div>
+      <div><dt>zoom.value</dt><dd id="r-z">1</dd></div>
+      <div><dt>cursor na tela</dt><dd id="r-v" class="v">—</dd></div>
+      <div><dt>cursor na cena</dt><dd id="r-s" class="s">—</dd></div>
+      <div><dt>elementos desenhados</dt><dd id="r-n">0 de 0</dd></div>
+    </dl>
+  </div>
+  <p class="hint">Repare em duas coisas. O ponto da cena sob o cursor não muda durante o zoom. E o contador de elementos desenhados cai quando você se afasta do conteúdo: o que está fora da janela nem chega ao canvas.</p>
+</section>
+
+<section aria-labelledby="modelo-h">
+  <h2 id="modelo-h">Dois sistemas de coordenadas</h2>
+  <p>Cada elemento guarda <code>x</code> e <code>y</code> como números de ponto flutuante em <span class="s">coordenadas de cena</span>. Elas são absolutas, não têm limite e nunca mudam quando você navega. O mouse, por outro lado, fala em <span class="v">coordenadas de viewport</span>: pixels CSS a partir do canto da janela do navegador.</p>
+  <p>A ponte entre os dois mundos são duas funções puras em <code>packages/common/src/utils.ts</code>, uma inversa da outra:</p>
+  <div class="formula"><span class="v">tela</span> = (<span class="s">cena</span> + scroll) × zoom + offset<br><span class="s">cena</span> = (<span class="v">tela</span> − offset) ÷ zoom − scroll</div>
+  <figure class="code wide">
+    <figcaption><span>packages/common/src/utils.ts</span><a href="https://github.com/excalidraw/excalidraw/blob/701b901a0f1ba3d0b390d9cdf63d112e25abac4b/packages/common/src/utils.ts#L338-L379">linhas 338–379</a></figcaption>
+<pre><code>export const viewportCoordsToSceneCoords = (
+  { clientX, clientY },
+  { zoom, offsetLeft, offsetTop, scrollX, scrollY },
+) =&gt; {
+  const x = (clientX - offsetLeft) / zoom.value - scrollX;
+  const y = (clientY - offsetTop) / zoom.value - scrollY;
+  return { x, y } as GlobalCoord;
+};
+
+export const sceneCoordsToViewportCoords = (
+  { sceneX, sceneY },
+  { zoom, offsetLeft, offsetTop, scrollX, scrollY },
+) =&gt; {
+  const x = (sceneX + scrollX) * zoom.value + offsetLeft;
+  const y = (sceneY + scrollY) * zoom.value + offsetTop;
+  return { x, y };
+};</code></pre>
+  </figure>
+  <p>Três detalhes dessa convenção aparecem no código inteiro:</p>
+  <ul>
+    <li><strong>O scroll é somado, não subtraído.</strong> <code>scrollX</code> é o deslocamento da cena, o oposto da posição da câmera. O canto superior esquerdo da tela mostra o ponto de cena <code>(−scrollX, −scrollY)</code>.</li>
+    <li><strong>O scroll é medido em unidades de cena.</strong> Por isso todo gesto de pan divide o delta em pixels pelo zoom antes de aplicar.</li>
+    <li><strong><code>offsetLeft</code> e <code>offsetTop</code></strong> são a posição do editor dentro da página, medida com <code>getBoundingClientRect()</code>. Eles existem porque o Excalidraw pode ser embutido em qualquer lugar de outro app.</li>
+  </ul>
+  <p>Toda interação passa por aqui. Um clique vira coordenada de cena antes de criar um retângulo ou testar se acertou um elemento. O caminho inverso posiciona o que é DOM por cima do canvas, como o editor de texto e os popups de link.</p>
+</section>
+
+<section aria-labelledby="input-h">
+  <h2 id="input-h">Como os gestos mudam a câmera</h2>
+  <p>Nenhum gesto mexe em elementos. Todos terminam em <code>app.viewport.translate(...)</code>, que é um <code>setState</code> sobre <code>scrollX</code>, <code>scrollY</code> e <code>zoom</code>.</p>
+
+  <h3>Pan</h3>
+  <p>A roda do mouse e o trackpad são tratados em <code>App.wheel.ts</code>. O arrasto com barra de espaço, botão do meio, botão direito ou ferramenta mão fica em <code>App.pan.ts</code>. A conta é a mesma nos dois:</p>
+  <figure class="code wide">
+    <figcaption><span>packages/excalidraw/components/App.wheel.ts</span><a href="https://github.com/excalidraw/excalidraw/blob/701b901a0f1ba3d0b390d9cdf63d112e25abac4b/packages/excalidraw/components/App.wheel.ts#L105-L108">linhas 105–108</a></figcaption>
+<pre><code>this.app.viewport.translate(({ zoom, scrollX, scrollY }) =&gt; ({
+  scrollX: scrollX - deltaX / zoom.value,
+  scrollY: scrollY - deltaY / zoom.value,
+}));</code></pre>
+  </figure>
+  <p>O argumento é uma função que recebe o estado anterior, e não um objeto pronto. Os comentários do código explicam o motivo: vários eventos de roda chegam antes de o React aplicar o anterior. Se cada um partisse de <code>app.state</code>, todos calculariam a partir do mesmo valor e se anulariam.</p>
+  <p>A decisão entre mover e dar zoom também mora nesse arquivo. Roda com <kbd>Ctrl</kbd>/<kbd>⌘</kbd> dá zoom, e é assim que o navegador entrega a pinça do trackpad. Roda simples move a tela, a menos que o dispositivo seja identificado como mouse. <kbd>Shift</kbd> + roda move na horizontal.</p>
+
+  <h3>Zoom ancorado no cursor</h3>
+  <p>Zoom ingênuo escala a partir do canto <code>(0, 0)</code> e o conteúdo foge do cursor. A correção é escolher um novo scroll que mantenha parado o ponto de cena sob o cursor. Chamando de <code>v</code> a posição do cursor dentro do editor, esse ponto é <code>v ÷ zoom − scroll</code>. Igualando antes e depois:</p>
+  <div class="formula">scroll′ = scroll + v ÷ zoom′ − v ÷ zoom</div>
+  <p>É exatamente o que <code>getViewportForZoom</code> faz, em dois passos:</p>
+  <figure class="code wide">
+    <figcaption><span>packages/excalidraw/viewport.ts</span><a href="https://github.com/excalidraw/excalidraw/blob/701b901a0f1ba3d0b390d9cdf63d112e25abac4b/packages/excalidraw/viewport.ts#L204-L228">linhas 204–228</a></figcaption>
+<pre><code>const getViewportForZoom = ({ viewportX, viewportY, nextZoom }, appState) =&gt; {
+  const appLayerX = viewportX - appState.offsetLeft;
+  const appLayerY = viewportY - appState.offsetTop;
+  const currentZoom = appState.zoom.value;
+
+  // get original scroll position without zoom
+  const baseScrollX = appState.scrollX + (appLayerX - appLayerX / currentZoom);
+  const baseScrollY = appState.scrollY + (appLayerY - appLayerY / currentZoom);
+
+  // get scroll offsets for target zoom level
+  const zoomOffsetScrollX = -(appLayerX - appLayerX / nextZoom);
+  const zoomOffsetScrollY = -(appLayerY - appLayerY / nextZoom);
+
+  return {
+    scrollX: baseScrollX + zoomOffsetScrollX,
+    scrollY: baseScrollY + zoomOffsetScrollY,
+    zoom: { value: nextZoom },
+  };
+};</code></pre>
+  </figure>
+  <p>O tamanho de cada passo da roda vem de <code>zoomBy</code>. O delta é limitado, e acima de 100% o passo cresce com <code>log10(zoom)</code> para que o zoom não pareça cada vez mais lento. O resultado passa por <code>getNormalizedZoom</code>, que arredonda para 6 casas e prende o valor entre <code>MIN_ZOOM = 0.1</code> e <code>MAX_ZOOM = 30</code>.</p>
+
+  <h3>Pinça em tela de toque</h3>
+  <p>Em <code>App.tsx</code>, o editor guarda os ponteiros ativos em um <code>Map</code>. Com dois dedos, o fator de escala é a distância atual dividida pela distância inicial. A âncora do zoom é o ponto médio entre os dedos, e o deslocamento desse ponto médio entra como pan no mesmo <code>translate</code>. Um único gesto move e escala ao mesmo tempo.</p>
+</section>
+
+<section aria-labelledby="render-h">
+  <h2 id="render-h">Do estado até os pixels</h2>
+  <p>O canvas é redimensionado para <code>width × devicePixelRatio</code> por <code>height × devicePixelRatio</code>, onde largura e altura são as do contêiner do editor. Nunca passa disso. A cada mudança de câmera, a tela inteira é repintada nesta ordem:</p>
+  <ol class="pipeline">
+    <li><strong>Seleção do que é visível.</strong> <code>Renderer.getRenderableElements</code> percorre os elementos e mantém só os que cruzam a janela. O resultado é memoizado por scroll, zoom, tamanho e versão da cena.</li>
+    <li><strong>Barreira do React.</strong> <code>StaticCanvas</code> é um <code>React.memo</code> que compara apenas os campos de estado que afetam o desenho. Abrir um menu não repinta nada.</li>
+    <li><strong>Um desenho por quadro.</strong> <code>renderStaticScene</code> passa por <code>throttleRAF</code>. Vários eventos de pan no mesmo quadro resultam em uma única pintura.</li>
+    <li><strong>Limpeza e fundo.</strong> <code>bootstrapCanvas</code> reinicia a transformação, aplica <code>scale(devicePixelRatio)</code> e pinta a cor de fundo sobre tudo.</li>
+    <li><strong>Zoom.</strong> Um único <code>context.scale(zoom, zoom)</code> vale para tudo o que vem depois.</li>
+    <li><strong>Grade e elementos.</strong> Cada elemento é desenhado em <code>element.x + scrollX</code>, <code>element.y + scrollY</code>.</li>
+  </ol>
+  <figure class="code wide">
+    <figcaption><span>packages/excalidraw/renderer/staticScene.ts · packages/element/src/renderElement.ts</span><a href="https://github.com/excalidraw/excalidraw/blob/701b901a0f1ba3d0b390d9cdf63d112e25abac4b/packages/excalidraw/renderer/staticScene.ts#L359-L386">staticScene.ts 359–386</a></figcaption>
+<pre><code>const context = bootstrapCanvas({ canvas, scale, /* ... */ });
+
+// Apply zoom
+context.scale(appState.zoom.value, appState.zoom.value);
+
+// Grid
+strokeGrid(context, appState.gridSize, appState.gridStep,
+  appState.scrollX, appState.scrollY, appState.zoom, /* ... */);
+
+// renderElement.ts, caminho sem cache:
+context.translate(element.x + appState.scrollX, element.y + appState.scrollY);</code></pre>
+  </figure>
+  <p>O zoom fica na matriz de transformação do contexto e o scroll é somado à posição de cada elemento. É a fórmula da seção anterior, <code>(cena + scroll) × zoom</code>, distribuída entre as duas chamadas.</p>
+  <p>Na prática há três canvases empilhados, todos do tamanho da tela: o estático com os elementos, um para o elemento que está sendo criado, e o interativo com seleção, alças, cursores de colaboradores e barras de rolagem. Assim, mover uma alça de seleção não obriga a redesenhar a cena.</p>
+</section>
+
+<section aria-labelledby="perf-h">
+  <h2 id="perf-h">O que mantém isso rápido</h2>
+
+  <h3>Descartar o que está fora da janela</h3>
+  <p>O teste de visibilidade converte os dois cantos da tela para coordenadas de cena e compara retângulos. O custo de pintura depende do que está visível, não do tamanho do desenho.</p>
+  <figure class="code wide">
+    <figcaption><span>packages/element/src/sizeHelpers.ts</span><a href="https://github.com/excalidraw/excalidraw/blob/701b901a0f1ba3d0b390d9cdf63d112e25abac4b/packages/element/src/sizeHelpers.ts#L80-L115">linhas 80–115</a></figcaption>
+<pre><code>const [x1, y1, x2, y2] = getElementBounds(element, elementsMap); // scene coordinates
+const topLeftSceneCoords = viewportCoordsToSceneCoords(
+  { clientX: offsetLeft, clientY: offsetTop }, viewTransformations);
+const bottomRightSceneCoords = viewportCoordsToSceneCoords(
+  { clientX: offsetLeft + width, clientY: offsetTop + height }, viewTransformations);
+
+return (
+  topLeftSceneCoords.x &lt;= x2 &amp;&amp;
+  topLeftSceneCoords.y &lt;= y2 &amp;&amp;
+  bottomRightSceneCoords.x &gt;= x1 &amp;&amp;
+  bottomRightSceneCoords.y &gt;= y1
+);</code></pre>
+  </figure>
+  <p>A varredura é linear sobre todos os elementos, sem índice espacial. A memoização evita refazê-la quando câmera e cena não mudaram.</p>
+
+  <h3>Um bitmap em cache por elemento</h3>
+  <p>Desenhar um traço do Rough.js é caro. Por isso cada elemento é rasterizado uma vez em um canvas fora da tela, guardado em um <code>WeakMap</code> (<code>elementWithCanvasCache</code>). Durante o pan, cada quadro só faz <code>drawImage</code> desses bitmaps em novas posições.</p>
+  <p>O bitmap é gerado na resolução do zoom atual, então mudar o zoom invalidaria o cache de todos os elementos a cada evento da roda. A saída é o campo <code>shouldCacheIgnoreZoom</code>. Enquanto o gesto de zoom acontece ele fica <code>true</code>, e os bitmaps antigos são apenas esticados. Um debounce de 300 ms o devolve para <code>false</code>, e aí tudo é rasterizado de novo com nitidez. É por isso que o desenho fica levemente borrado por um instante durante um zoom rápido.</p>
+  <p>O tamanho do bitmap também tem teto, baseado nos limites do Safari: 32.767 px por lado e 16.777.216 px de área. Um elemento enorme em zoom alto é rasterizado em escala menor e ampliado.</p>
+
+  <h3>Scroll alinhado ao pixel físico</h3>
+  <p>O pan gera scroll fracionário, porque é o delta do ponteiro dividido pelo zoom. Um bitmap copiado em posição fracionária é reamostrado, e os elementos oscilariam entre nítidos e suaves durante o movimento. Antes de desenhar, o renderer arredonda o scroll para pixels físicos inteiros:</p>
+  <figure class="code wide">
+    <figcaption><span>packages/excalidraw/renderer/helpers.ts</span><a href="https://github.com/excalidraw/excalidraw/blob/701b901a0f1ba3d0b390d9cdf63d112e25abac4b/packages/excalidraw/renderer/helpers.ts#L47-L63">linhas 47–63</a></figcaption>
+<pre><code>// device pixels per scene unit
+const devicePixels = appState.zoom.value * scale;
+const scrollX = Math.round(appState.scrollX * devicePixels) / devicePixels;
+const scrollY = Math.round(appState.scrollY * devicePixels) / devicePixels;</code></pre>
+  </figure>
+  <p>O arredondamento vale só para o desenho. O estado guarda o valor real, e o teste de clique e os elementos DOM continuam usando esse valor. A diferença fica abaixo de meio pixel físico.</p>
+
+  <h3>A grade que nunca acaba</h3>
+  <p>A grade não é armazenada em lugar nenhum. A cada quadro são traçadas apenas as linhas que cabem na janela, começando do resto da divisão do scroll pelo tamanho da célula:</p>
+  <figure class="code wide">
+    <figcaption><span>packages/excalidraw/renderer/staticScene.ts</span><a href="https://github.com/excalidraw/excalidraw/blob/701b901a0f1ba3d0b390d9cdf63d112e25abac4b/packages/excalidraw/renderer/staticScene.ts#L107-L150">linhas 107–150</a></figcaption>
+<pre><code>const offsetX = (scrollX % gridSize) - gridSize;
+const offsetY = (scrollY % gridSize) - gridSize;
+
+for (let x = offsetX; x &lt; offsetX + width + gridSize * 2; x += gridSize) {
+  const isBold =
+    gridStep &gt; 1 &amp;&amp; Math.round(x - scrollX) % (gridStep * gridSize) === 0;
+  // don't render regular lines when zoomed out and they're barely visible
+  if (!isBold &amp;&amp; actualGridSize &lt; 10) {
+    continue;
+  }
+  // ...
+}</code></pre>
+  </figure>
+  <p>O módulo faz o padrão deslizar e se repetir. A sensação de superfície sem fim vem daí, e a demo acima usa o mesmo truque.</p>
+</section>
+
+<section aria-labelledby="limites-h">
+  <h2 id="limites-h">Onde o infinito tem bordas</h2>
+  <ul>
+    <li><strong>Zoom.</strong> De 10% a 3000%, definidos em <code>packages/common/src/constants.ts</code>.</li>
+    <li><strong>Precisão numérica.</strong> Coordenadas são <code>number</code> do JavaScript, ou seja, float de 64 bits. Não há limite explícito de distância, mas a precisão cai conforme os valores crescem. Para desenhos reais isso está muito além do alcance prático.</li>
+    <li><strong>Barras de rolagem calculadas.</strong> Não existe área de rolagem. <code>scene/scrollbars.ts</code> une a caixa que envolve todos os elementos com a janela atual, e desenha no canvas interativo o polegar proporcional a essa união.</li>
+    <li><strong>Voltar ao conteúdo.</strong> Quando a lista de visíveis fica vazia e a cena tem elementos, <code>App.tsx</code> liga <code>scrolledOutside</code> e o botão "Scroll back to content" aparece.</li>
+    <li><strong>Trava opcional.</strong> Quem embute o editor pode limitar a navegação a uma região com <code>scrollConstraints</code>. <code>constrainScrollState</code> prende o scroll nessa caixa, com uma folga elástica padrão de 150 px que volta sozinha.</li>
+    <li><strong>A câmera não faz parte do desenho.</strong> Em <code>appState.ts</code>, <code>scrollX</code>, <code>scrollY</code> e <code>zoom</code> são marcados como <code>browser: true, export: false, server: false</code>. Ficam salvos no navegador, mas não vão para o arquivo exportado nem para o servidor. Na colaboração, cada pessoa tem a própria câmera sobre a mesma cena.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="mapa-h">
+  <h2 id="mapa-h">Mapa dos arquivos</h2>
+  <div class="table-wrap wide">
+    <table>
+      <thead><tr><th>Arquivo</th><th>Papel no canvas infinito</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://github.com/excalidraw/excalidraw/blob/701b901a0f1ba3d0b390d9cdf63d112e25abac4b/packages/common/src/utils.ts#L338">common/src/utils.ts</a></td><td>Conversão entre coordenadas de tela e de cena; <code>throttleRAF</code>.</td></tr>
+        <tr><td><a href="https://github.com/excalidraw/excalidraw/blob/701b901a0f1ba3d0b390d9cdf63d112e25abac4b/packages/excalidraw/viewport.ts">excalidraw/viewport.ts</a></td><td>Matemática sem estado: zoom ancorado, ajuste para caber, travas de scroll.</td></tr>
+        <tr><td><a href="https://github.com/excalidraw/excalidraw/blob/701b901a0f1ba3d0b390d9cdf63d112e25abac4b/packages/excalidraw/components/App.viewport.ts#L845">components/App.viewport.ts</a></td><td><code>translate</code>, o ponto único por onde gestos alteram a câmera; animações e <code>setViewport</code>.</td></tr>
+        <tr><td><a href="https://github.com/excalidraw/excalidraw/blob/701b901a0f1ba3d0b390d9cdf63d112e25abac4b/packages/excalidraw/components/App.wheel.ts">components/App.wheel.ts</a></td><td>Roda e trackpad: decide entre pan e zoom, calcula o passo do zoom.</td></tr>
+        <tr><td><a href="https://github.com/excalidraw/excalidraw/blob/701b901a0f1ba3d0b390d9cdf63d112e25abac4b/packages/excalidraw/components/App.pan.ts">components/App.pan.ts</a></td><td>Pan por arrasto: espaço, botão do meio, botão direito, ferramenta mão.</td></tr>
+        <tr><td><a href="https://github.com/excalidraw/excalidraw/blob/701b901a0f1ba3d0b390d9cdf63d112e25abac4b/packages/excalidraw/scene/Renderer.ts#L200">scene/Renderer.ts</a></td><td>Lista memoizada dos elementos visíveis.</td></tr>
+        <tr><td><a href="https://github.com/excalidraw/excalidraw/blob/701b901a0f1ba3d0b390d9cdf63d112e25abac4b/packages/element/src/sizeHelpers.ts#L80">element/src/sizeHelpers.ts</a></td><td><code>isElementInViewport</code>, o teste de visibilidade.</td></tr>
+        <tr><td><a href="https://github.com/excalidraw/excalidraw/blob/701b901a0f1ba3d0b390d9cdf63d112e25abac4b/packages/excalidraw/components/canvases/StaticCanvas.tsx">canvases/StaticCanvas.tsx</a></td><td>Dimensiona o canvas e decide quando repintar.</td></tr>
+        <tr><td><a href="https://github.com/excalidraw/excalidraw/blob/701b901a0f1ba3d0b390d9cdf63d112e25abac4b/packages/excalidraw/renderer/staticScene.ts#L334">renderer/staticScene.ts</a></td><td>Pintura do quadro: fundo, zoom, grade, elementos.</td></tr>
+        <tr><td><a href="https://github.com/excalidraw/excalidraw/blob/701b901a0f1ba3d0b390d9cdf63d112e25abac4b/packages/excalidraw/renderer/helpers.ts#L47">renderer/helpers.ts</a></td><td><code>bootstrapCanvas</code> e o alinhamento do scroll ao pixel físico.</td></tr>
+        <tr><td><a href="https://github.com/excalidraw/excalidraw/blob/701b901a0f1ba3d0b390d9cdf63d112e25abac4b/packages/element/src/renderElement.ts#L724">element/src/renderElement.ts</a></td><td>Cache de bitmap por elemento e cópia para a tela.</td></tr>
+        <tr><td><a href="https://github.com/excalidraw/excalidraw/blob/701b901a0f1ba3d0b390d9cdf63d112e25abac4b/packages/excalidraw/scene/scrollbars.ts">scene/scrollbars.ts</a></td><td>Geometria das barras de rolagem desenhadas no canvas.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<footer>Trechos de código copiados do repositório no commit 701b901, com tipos TypeScript e parâmetros secundários omitidos para leitura. Os números de linha podem mudar em versões futuras; os links apontam para o commit fixo.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+(() => {
+  // realce de sintaxe (as cores vêm dos tokens do tema)
+  if (window.hljs) {
+    document.querySelectorAll("figure.code code").forEach((el) => {
+      el.innerHTML = hljs.highlight(el.textContent, { language: "typescript" }).value;
+    });
+  }
+
+  const MIN_ZOOM = 0.1, MAX_ZOOM = 30, GRID = 20, GRID_STEP = 5;
+  const canvas = document.getElementById("stage");
+  const ctx = canvas.getContext("2d");
+  const $ = (id) => document.getElementById(id);
+  const state = { scrollX: 0, scrollY: 0, zoom: 1 };
+  let W = 0, H = 0, dpr = 1, pointer = null, queued = false;
+
+  // cena de exemplo, com gerador determinístico
+  let seed = 7;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const elements = [];
+  const add = (spread, n) => {
+    for (let i = 0; i < n; i++) {
+      const w = 50 + rnd() * 110, h = 40 + rnd() * 80;
+      elements.push({
+        type: ["rect", "ellipse", "diamond"][Math.floor(rnd() * 3)],
+        color: ["--shape-a", "--shape-b", "--shape-c"][Math.floor(rnd() * 3)],
+        x: (rnd() - 0.5) * 2 * spread - w / 2, y: (rnd() - 0.5) * 2 * spread * 0.6 - h / 2, w, h,
+      });
+    }
+  };
+  add(380, 12); add(2600, 48);
+
+  const normalizeZoom = (z) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(z * 1e6) / 1e6));
+  const toScene = (vx, vy) => ({ x: vx / state.zoom - state.scrollX, y: vy / state.zoom - state.scrollY });
+
+  // mesma conta de getViewportForZoom
+  const zoomAt = (vx, vy, nextZoom) => {
+    nextZoom = normalizeZoom(nextZoom);
+    const z = state.zoom;
+    state.scrollX = state.scrollX + (vx - vx / z) - (vx - vx / nextZoom);
+    state.scrollY = state.scrollY + (vy - vy / z) - (vy - vy / nextZoom);
+    state.zoom = nextZoom;
+    requestDraw();
+  };
+
+  const reset = () => { state.zoom = 1; state.scrollX = W / 2; state.scrollY = H / 2; requestDraw(); };
+  const requestDraw = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+  const fmt = (n) => (Math.abs(n) >= 1000 ? n.toFixed(0) : n.toFixed(1));
+
+  function draw() {
+    queued = false;
+    const css = getComputedStyle(document.documentElement);
+    const col = (name) => css.getPropertyValue(name).trim();
+    const { scrollX, scrollY, zoom } = state;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = col("--bg");
+    ctx.fillRect(0, 0, W, H);
+    ctx.scale(zoom, zoom);
+
+    // grade: só as linhas que cabem na janela
+    const w = W / zoom, h = H / zoom;
+    const ox = (scrollX % GRID) - GRID, oy = (scrollY % GRID) - GRID;
+    ctx.lineWidth = 1 / zoom;
+    const line = (bold) => { ctx.strokeStyle = col(bold ? "--grid-bold" : "--grid"); };
+    for (let x = ox; x < ox + w + GRID * 2; x += GRID) {
+      const bold = Math.round(x - scrollX) % (GRID_STEP * GRID) === 0;
+      if (!bold && GRID * zoom < 10) continue;
+      line(bold); ctx.beginPath(); ctx.moveTo(x, oy - GRID); ctx.lineTo(x, oy + h + GRID * 2); ctx.stroke();
+    }
+    for (let y = oy; y < oy + h + GRID * 2; y += GRID) {
+      const bold = Math.round(y - scrollY) % (GRID_STEP * GRID) === 0;
+      if (!bold && GRID * zoom < 10) continue;
+      line(bold); ctx.beginPath(); ctx.moveTo(ox - GRID, y); ctx.lineTo(ox + w + GRID * 2, y); ctx.stroke();
+    }
+
+    // elementos: descarta o que não cruza a janela (isElementInViewport)
+    const tl = toScene(0, 0), br = toScene(W, H);
+    let visible = 0;
+    ctx.lineWidth = 2; ctx.lineJoin = "round";
+    for (const el of elements) {
+      if (!(tl.x <= el.x + el.w && tl.y <= el.y + el.h && br.x >= el.x && br.y >= el.y)) continue;
+      visible++;
+      ctx.save();
+      ctx.translate(el.x + scrollX, el.y + scrollY);
+      ctx.strokeStyle = col(el.color);
+      ctx.fillStyle = col("--bg");
+      ctx.beginPath();
+      if (el.type === "rect") ctx.roundRect(0, 0, el.w, el.h, 10);
+      else if (el.type === "ellipse") ctx.ellipse(el.w / 2, el.h / 2, el.w / 2, el.h / 2, 0, 0, Math.PI * 2);
+      else { ctx.moveTo(el.w / 2, 0); ctx.lineTo(el.w, el.h / 2); ctx.lineTo(el.w / 2, el.h); ctx.lineTo(0, el.h / 2); ctx.closePath(); }
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    // origem da cena
+    ctx.save();
+    ctx.translate(scrollX, scrollY);
+    ctx.strokeStyle = ctx.fillStyle = col("--scene");
+    ctx.lineWidth = 2 / zoom;
+    const a = 9 / zoom;
+    ctx.beginPath(); ctx.moveTo(-a, 0); ctx.lineTo(a, 0); ctx.moveTo(0, -a); ctx.lineTo(0, a); ctx.stroke();
+    ctx.font = `500 ${12 / zoom}px "IBM Plex Mono", ui-monospace, monospace`;
+    ctx.fillText("cena (0, 0)", a, -a);
+    ctx.restore();
+
+    $("r-sx").textContent = fmt(scrollX);
+    $("r-sy").textContent = fmt(scrollY);
+    $("r-z").textContent = String(zoom);
+    $("zoom-label").textContent = Math.round(zoom * 100) + "%";
+    $("r-n").textContent = `${visible} de ${elements.length}`;
+    $("back").classList.toggle("alert", visible === 0);
+    if (pointer) {
+      const s = toScene(pointer.x, pointer.y);
+      $("r-v").textContent = `${pointer.x.toFixed(0)}, ${pointer.y.toFixed(0)}`;
+      $("r-s").textContent = `${fmt(s.x)}, ${fmt(s.y)}`;
+    }
+  }
+
+  // tamanho do canvas = tamanho da janela × devicePixelRatio
+  let first = true;
+  new ResizeObserver(() => {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    W = r.width; H = r.height; dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    if (first) { first = false; reset(); } else { queued = false; draw(); }
+  }).observe(canvas);
+
+  // ponteiros: um arrasta, dois fazem pinça
+  const pointers = new Map();
+  let gesture = null;
+  const local = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const center = () => { const [a, b] = [...pointers.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+  const dist = () => { const [a, b] = [...pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+
+  canvas.addEventListener("pointerdown", (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, local(e));
+    canvas.classList.add("grabbing");
+    gesture = pointers.size === 2 ? { lastCenter: center(), initialDistance: dist(), initialScale: state.zoom } : null;
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    const p = local(e);
+    pointer = p;
+    const prev = pointers.get(e.pointerId);
+    if (!prev) { requestDraw(); return; }
+    pointers.set(e.pointerId, p);
+    if (pointers.size === 2 && gesture && gesture.initialDistance) {
+      const c = center();
+      const dx = c.x - gesture.lastCenter.x, dy = c.y - gesture.lastCenter.y;
+      gesture.lastCenter = c;
+      zoomAt(c.x, c.y, gesture.initialScale * (dist() / gesture.initialDistance));
+      state.scrollX += dx / state.zoom; state.scrollY += dy / state.zoom;
+    } else if (pointers.size === 1) {
+      state.scrollX -= (prev.x - p.x) / state.zoom;
+      state.scrollY -= (prev.y - p.y) / state.zoom;
+    }
+    requestDraw();
+  });
+  const release = (e) => {
+    pointers.delete(e.pointerId);
+    gesture = null;
+    if (!pointers.size) canvas.classList.remove("grabbing");
+  };
+  canvas.addEventListener("pointerup", release);
+  canvas.addEventListener("pointercancel", release);
+
+  // roda: só dá zoom com Ctrl/Cmd, para a página continuar rolando
+  canvas.addEventListener("wheel", (e) => {
+    if (!(e.ctrlKey || e.metaKey) || !e.deltaY) return;
+    e.preventDefault();
+    const p = local(e);
+    const sign = Math.sign(e.deltaY), abs = Math.abs(e.deltaY);
+    const delta = Math.min(abs, 10) * sign;
+    let z = state.zoom - delta / 100;
+    z += Math.log10(Math.max(1, state.zoom)) * -sign * Math.min(1, abs / 20);
+    zoomAt(p.x, p.y, z);
+  }, { passive: false });
+
+  canvas.addEventListener("keydown", (e) => {
+    const step = 40 / state.zoom;
+    const moves = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
+    if (moves[e.key]) { e.preventDefault(); state.scrollX += moves[e.key][0]; state.scrollY += moves[e.key][1]; requestDraw(); }
+  });
+
+  $("zoom-in").addEventListener("click", () => zoomAt(W / 2, H / 2, state.zoom * 1.25));
+  $("zoom-out").addEventListener("click", () => zoomAt(W / 2, H / 2, state.zoom / 1.25));
+  $("back").addEventListener("click", reset);
+
+  // repinta quando o tema muda
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", requestDraw);
+  new MutationObserver(requestDraw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(requestDraw);
+})();
+</script>
+
+</body></html>

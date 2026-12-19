@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disparos de eventos SoulLink</title>
+<meta name="claude:search" content="Explicador dos disparos de eventos do protocolo SoulLink entre duas ROMs de Pokémon HeartGold/SoulSilver, passando por bridge e relay TCP. Mostra cenários animados em raias (captura, morte linkada, falha de encontro, party linkada, conexão) e um catálogo filtrável de cada gatilho, o pacote enviado e a reação do parceiro. Parece um diagrama de sequência com mapa de referência de pacotes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#0d1c24);--land:light-dark(#fbfbf2,#12252f);--ink:light-dark(#13242e,#e8f1f3);--soft:light-dark(#4b5d66,#a9bcc3);--brown:light-dark(#a8551b,#e08a4c);--mag:light-dark(#d6127e,#ff4fa8);--line:light-dark(#13242e22,#e8f1f322);--card:light-dark(#fff,#0f2029)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--land);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,38px)}h3{font-size:18px;line-height:1.25}
+p{max-width:70ch}
+code{font-size:14px;overflow-wrap:anywhere;color:var(--brown)}
+.hero{background:var(--sea)}
+.lead{font-size:17px;color:var(--soft);margin:0 0 20px}
+nav.scroll{display:flex;gap:18px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--land)}
+nav a{color:var(--ink);font-weight:600;text-decoration:none;flex:none}nav a:hover{color:var(--mag)}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 14px;border-radius:22px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--land)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:0;background:var(--land);border-radius:14px;padding:16px;box-shadow:0 2px 0 var(--line)}
+.heads,.lanes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.heads{font-weight:800;font-size:13px;text-align:center;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.heads span:nth-child(3){color:var(--brown)}
+ol.steps{list-style:none;margin:0;padding:0}
+ol.steps li{padding:8px 0;border-bottom:1px dashed var(--line);transition:opacity .25s}
+ol.steps.play li{opacity:.25}ol.steps.play li.on{opacity:1}
+.lanes{height:30px;background:linear-gradient(90deg,transparent calc(10% - 1px),var(--line) 0,var(--line) calc(10% + 1px),transparent 0,transparent calc(30% - 1px),var(--line) 0,var(--line) calc(30% + 1px),transparent 0,transparent calc(50% - 1px),var(--brown) 0,var(--brown) calc(50% + 1px),transparent 0,transparent calc(70% - 1px),var(--line) 0,var(--line) calc(70% + 1px),transparent 0,transparent calc(90% - 1px),var(--line) 0,var(--line) calc(90% + 1px),transparent 0)}
+.ar{position:relative;align-self:center;height:2px;background:var(--mag);margin-inline:10%}
+.ar::after{content:"";position:absolute;top:-5px;border:6px solid transparent}
+.ar.r::after{right:-4px;border-left-color:var(--mag)}.ar.l::after{left:-4px;border-right-color:var(--mag)}
+.ar b{position:absolute;left:50%;top:-13px;transform:translateX(-50%);background:var(--mag);color:#fff;font-size:12px;padding:1px 8px;border-radius:10px;white-space:nowrap}
+.self{align-self:center;justify-self:center;width:18px;height:18px;border-radius:50%;background:var(--brown);border:3px solid var(--land);box-shadow:0 0 0 2px var(--brown)}
+.txt{display:flex;gap:10px;align-items:baseline;font-size:15px;margin-top:4px}
+.txt i{font-style:normal;font-weight:800;color:var(--soft);flex:none;width:2ch;text-align:right}
+.txt span{max-width:none}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0 0}
+.note{font-size:13px;color:var(--soft)}
+input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border-radius:22px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);flex:1 1 220px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.card{background:var(--card);border-radius:12px;padding:16px 18px;border:1px solid var(--line)}
+.card h3 small{display:block;font-weight:600;font-size:13px;color:var(--brown);margin-top:4px}
+.card dl{margin:8px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;font-size:15px}
+.card dt{font-weight:800;font-size:13px;color:var(--soft)}
+.card dd{margin:0}
+.pk{display:inline-block;background:var(--mag);color:#fff;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;margin:2px 4px 2px 0}
+.tag{font-size:13px;font-weight:600;color:var(--soft)}
+.sea{background:var(--sea)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:18px}
+.figs div{border-top:3px solid var(--ink);padding-top:8px}
+.figs b{display:block;font-size:34px;line-height:1}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}.heads{font-size:11px}}
+@media(prefers-reduced-motion:reduce){ol.steps li{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band hero">
+<div class="in">
+<h1>Todo evento nasce de um gancho do jogo ou de um relógio de frames</h1>
+<p class="lead">A ROM nunca fala direto com o parceiro: ela escreve no mailbox da RAM, o bridge leva por TCP até o relay e o relay entrega à outra ROM. Escolha um cenário para ver a sequência de pacotes.</p>
+<div class="chips" id="scn"></div>
+<div class="stage">
+<div class="heads"><span>ROM A</span><span>Bridge A</span><span>Relay</span><span>Bridge B</span><span>ROM B</span></div>
+<ol class="steps" id="steps"></ol>
+<div class="row"><button id="play">Reproduzir passo a passo</button><span class="note">Ponto marrom = ação local na ROM. Seta rosa = pacote. Ambos os lados são simétricos: A e B podem trocar de papel.</span></div>
+</div>
+</div>
+</header>
+<nav class="scroll"><a href="#catalogo">Catálogo de gatilhos</a><a href="#relogios">Relógios</a><a href="#pacotes">Pacotes</a><a href="#regras">Regras e travas</a></nav>
+
+<section class="band" id="catalogo">
+<div class="in">
+<h2>Catálogo: o que dispara cada pacote</h2>
+<p class="lead">Cada cartão é um ponto do código que envia algo. "No parceiro" descreve o que a outra ROM faz ao receber.</p>
+<div class="row" style="margin:0 0 18px"><div class="chips" id="flt" style="margin:0"></div><input type="search" id="q" placeholder="Buscar pacote, função ou regra" aria-label="Buscar no catálogo"></div>
+<div class="grid" id="cat"></div>
+</div>
+</section>
+
+<section class="band sea" id="relogios">
+<div class="in">
+<h2>Quatro relógios rodam a cada frame em <code>SoulLink_FrameUpdate</code></h2>
+<p>Chamado por <code>src/main.c:118</code>. A 60 fps, os intervalos viram:</p>
+<div class="figs">
+<div><b>0,33 s</b>Varredura da party e de 1 box do PC (20 frames)</div>
+<div><b>1,5 s</b>Reenvio de até 4 eventos da outbox sem ACK (90 frames)</div>
+<div><b>3 s</b>Heartbeat com revisão e nº de Pokémon (180 frames)</div>
+<div><b>1 frame</b>Ações pendentes, sincronizações e avaliação de pares</div>
+</div>
+<p style="margin-top:20px">Ordem dentro do frame: poll do mailbox → reação a mudança de bridgeFlags/sala → processar pacotes recebidos → full sync se pendente → PARTY_UPDATE pendente → passo do snapshot → ENCOUNTER_SYNC / LINK_SYNC / avaliar pares / PARTY_SYNC → ações pendentes (mortes, solturas, party) → varreduras → replay da outbox → heartbeat.</p>
+</div>
+</section>
+
+<section class="band" id="pacotes">
+<div class="in">
+<h2>Dez tipos de pacote, todos com cabeçalho de 8 bytes</h2>
+<p class="lead">Cabeçalho little-endian: <code>magic 0x534C</code>, tipo, flags, seq, tamanho do payload. Só MON_EVENT exige ACK e fica guardado na outbox até ser confirmado.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Tipo</th><th>Pacote</th><th>Payload</th><th>Quem envia</th><th>Garantia</th></tr></thead><tbody id="pk"></tbody></table></div>
+</div>
+</section>
+
+<section class="band sea" id="regras">
+<div class="in">
+<h2>Regras do TOML ligam disparos novos; travas impedem loops</h2>
+<div class="grid" id="rules"></div>
+</div>
+</section>
+
+<script>
+{
+const L={A:0,BA:1,R:2,BB:3,B:4};
+const S=(at,t)=>({at,t}), P=(f,to,p,t)=>({f,to,p,t});
+const scen=[
+ {id:'captura',n:'Captura',steps:[
+  S('A','Batalha termina em captura. SoulLink_OnMonCaught grava o registro; com linked_encounters marca captura extra na rota (e PENDING_RELEASE se delete_extra_route_catches).'),
+  P('A','B','MON_EVENT · CAUGHT','Vai para a outbox com NEEDS_ACK e eventSeq novo.'),
+  P('A','B','PARTY_UPDATE','Só se o Pokémon foi para a party e o parceiro está online.'),
+  S('A','OnWildBattleResult marca a rota como CAUGHT e agenda ENCOUNTER_SYNC.'),
+  P('A','B','ENCOUNTER_SYNC','No próximo frame livre: bitmap de 2 bits por rota + regras efetivas.'),
+  S('B','Upsert em partnerMons, recalcula pares (EvaluateLinks).'),
+  P('B','A','ACK','Confirma o eventSeq; A remove o evento da outbox.'),
+  P('A','B','LINK_SYNC','Quem for líder (menor trainerId) envia o novo par; o seguidor inverte a perspectiva e grava.')]},
+ {id:'morte',n:'Morte linkada',steps:[
+  S('A','Pokémon desmaia em batalha: OnBattleMonFainted marca IS_DEAD | LOCAL_FAINT e o par vira SL_PAIR_DEAD.'),
+  P('A','B','MON_EVENT · FAINTED','Com NEEDS_ACK.'),
+  P('A','B','PARTY_UPDATE','HP 0 visível na party espelhada.'),
+  S('B','OnPartnerMonDied marca o Pokémon local do par com PENDING_DEATH.'),
+  P('B','A','ACK',''),
+  S('B','Fora de batalha, do PC e de gravação: ProcessPendingActions solta o Pokémon (ou força HP 0).'),
+  P('B','A','MON_EVENT · RELEASED',''),
+  P('B','A','PARTY_UPDATE',''),
+  P('A','B','ACK','')]},
+ {id:'encontro',n:'Falha de encontro',steps:[
+  S('A','Primeira batalha selvagem numa rota rastreável termina em vitória, derrota, empate ou fuga: rota vira FAILED.'),
+  P('A','B','MON_EVENT · ENCOUNTER_FAILED','metLocation = mapSection da rota.'),
+  P('A','B','ENCOUNTER_SYNC','Estado completo das rotas, para quem perdeu o evento.'),
+  S('B','partnerEncounters[rota] = FAILED. Se B capturou ali, EvaluateLinks marca a captura com PENDING_RELEASE.'),
+  P('B','A','ACK',''),
+  S('B','Fora de batalha/PC, a captura é apagada do jogo.'),
+  P('B','A','MON_EVENT · RELEASED','')]},
+ {id:'party',n:'Party linkada',steps:[
+  S('A','Jogador retira do PC um Pokémon pareado: OnMonMovedPC(toParty).'),
+  P('A','B','MON_EVENT · WITHDRAWN',''),
+  P('A','B','PARTY_SYNC','partySyncRevision + 1 e a lista de linkIds ativos na party.'),
+  P('B','A','ACK','Do MON_EVENT.'),
+  S('B','Aceita se a revisão for maior (empate: vence o líder). Fora de batalha/PC: retira, troca 6↔6 ou deposita, nunca zerando a party.'),
+  P('B','A','MON_EVENT · WITHDRAWN / BOXED','isApplyingPartySync impede B de responder com outro PARTY_SYNC.'),
+  P('B','A','PARTY_UPDATE','')]},
+ {id:'conexao',n:'Parceiro entra',steps:[
+  P('BB','B','RELAY_STATUS (1,0)','Bridge B conectou por TCP e injeta o status no mailbox.'),
+  P('B','R','HANDSHAKE','Relay coloca B na sala (troca conexão antiga do mesmo trainerId).'),
+  P('R','A','RELAY_STATUS (1,1,2)','Broadcast para a sala; também chega a B.'),
+  P('R','A','HANDSHAKE de B','Encaminhado; A valida versão, detecta troca de parceiro ou rewind.'),
+  S('A','partnerOnline 0 → 1: SoulLink_BeginFullSync.'),
+  P('A','B','HANDSHAKE + PARTY_UPDATE',''),
+  P('A','B','FULL_SNAPSHOT × N','12 registros por chunk até LAST_CHUNK.'),
+  P('B','A','ACK','No último chunk, com o eventSeq do snapshot.'),
+  P('A','B','ENCOUNTER_SYNC · LINK_SYNC · PARTY_SYNC','LINK_SYNC só se A for líder; PARTY_SYNC só com linked_party.'),
+  P('A','B','MON_EVENT (replay)','Eventos ainda na outbox. B faz o mesmo no sentido contrário.')]},
+ {id:'ocioso',n:'Ocioso e queda',steps:[
+  P('A','B','HEARTBEAT','A cada 180 frames: revisão local e nº de Pokémon.'),
+  S('A','Outbox com eventos sem ACK: a cada 90 frames reenvia até 4.'),
+  P('A','B','MON_EVENT (reenvio)',''),
+  P('B','A','ACK','Duplicado ou fora de ordem também responde, com o último seq contíguo.'),
+  P('R','A','RELAY_STATUS (1,0)','B caiu ou saiu da sala.'),
+  S('A','partnerOnline 1 → 0: aborta snapshot, LINK_SYNC e PARTY_UPDATE em andamento; manda HANDSHAKE e espera.')]}
+];
+
+const cat=[
+ // gameplay
+ ['jogo','Captura em batalha','SoulLink_OnMonCaught','src/battle/battle_command.c:7014 e :7037','Pokémon capturado vai para a party ou para o PC.','Fora de processamento de pacote. Regra de rota extra quando linked_encounters está ligado.',['MON_EVENT · CAUGHT','PARTY_UPDATE','LINK_SYNC'],'Grava em partnerMons, avalia pares e responde ACK. LINK_SYNC sai depois, só do líder.'],
+ ['jogo','Desmaio em batalha','SoulLink_OnBattleMonFainted','src/battle/battle_command.c:994','HP do Pokémon do jogador chega a 0.','Só na primeira vez (wasDead falso).',['MON_EVENT · FAINTED','PARTY_UPDATE'],'Marca o par como morto e o Pokémon local com PENDING_DEATH; a morte é aplicada fora de batalha.'],
+ ['jogo','Resultado de batalha selvagem','SoulLink_OnWildBattleResult','src/battle/battle_setup.c:437','Fim de qualquer batalha.','Só selvagem (sem treinador, link, frontier, Pal Park, tutorial), mapSection rastreável, primeiro encontro da rota.',['MON_EVENT · ENCOUNTER_FAILED','ENCOUNTER_SYNC'],'Rota do parceiro vira FAILED; se você capturou ali, sua captura ganha PENDING_RELEASE. Captura bem-sucedida envia só ENCOUNTER_SYNC.'],
+ ['jogo','Fim de batalha','SoulLink_OnBattleEnded','src/battle/battle_setup.c:438, :441, :467','Batalha fecha.','—',[],'Nada é enviado: libera inBattle, o que destrava mortes, solturas e party sync pendentes no próximo frame.'],
+ ['jogo','Soltar no PC','SoulLink_OnMonReleased','src/application/pc_box/pc_box.c:368','Jogador solta um Pokémon.','—',['MON_EVENT · RELEASED'],'location = RELEASED em partnerMons e remove da party espelhada.'],
+ ['jogo','Mover entre party e PC','SoulLink_OnMonMovedPC','src/application/pc_box/pc_box.c:383–458','Retirar, depositar ou trocar no PC.','PARTY_SYNC só com linked_party e fora de isApplyingPartySync. Offline: guarda revisão e envia ao reconectar.',['MON_EVENT · WITHDRAWN','MON_EVENT · BOXED','PARTY_SYNC'],'Atualiza o espelho. PARTY_SYNC aceito vira um alvo de party aplicado fora de batalha/PC.'],
+ ['jogo','Save carregado','SoulLink_OnSaveLoaded / OnContinueLoaded','src/save.c:115, :176–177','Carregar ou continuar o jogo.','Relay conectado.',['HANDSHAKE'],'Se localRevision ou eventSeq regrediu, marca rewind e substitui o estado no próximo snapshot/LINK_SYNC.'],
+ ['jogo','Novo jogo','SoulLink_OnNewGame','src/save.c:223','Começar jogo novo.','—',[],'Nada é enviado: zera o estado local do SoulLink.'],
+ ['jogo','Save gravado','SoulLink_OnSaveWritten','src/save.c:700','Jogador salva.','—',[],'Nada é enviado: grava o bloco do SoulLink junto do save.'],
+ // frame
+ ['frame','Varredura da party','SoulLink_ScanLocalParty','src/soullink.c:2560–2635','A cada 20 frames, fora de gravação assíncrona.','Detecta o que os ganchos não viram (troca, Day Care, evolução, nível, item).',['MON_EVENT · CAUGHT','MON_EVENT · FAINTED','MON_EVENT · EVOLVED','MON_EVENT · WITHDRAWN','MON_EVENT · UPDATED','PARTY_UPDATE'],'Pokémon novo → CAUGHT (ou UPDATED se o roster de 128 está cheio). Morreu → FAINTED. Espécie mudou → EVOLVED. Veio do PC → WITHDRAWN. Nível/item → UPDATED. Party mudou → PARTY_UPDATE.'],
+ ['frame','Varredura de um box do PC','SoulLink_ScanOnePCBox','src/soullink.c:2637','A cada 20 frames, um box por vez.','—',['MON_EVENT · CAUGHT','MON_EVENT · BOXED'],'Pokémon desconhecido → CAUGHT. Estava na party → BOXED.'],
+ ['frame','Replay da outbox','SoulLink_ReplayOutbox','src/soullink.c:614','A cada 90 frames com outbox não vazia.','Parceiro online, sem handshake/snapshot pendente.',['MON_EVENT'],'Aplica se for o próximo seq; senão descarta e responde ACK com o último seq contíguo.'],
+ ['frame','Heartbeat','SoulLink_SendHeartbeat','src/soullink.c:849','A cada 180 frames.','Conectado ao relay ou parceiro online.',['HEARTBEAT'],'Atualiza partnerRevision se maior.'],
+ ['frame','Mudança nos bridgeFlags','SoulLink_FrameUpdate','src/soullink.c:3781','Bridge mudou bits de conexão ou regras.','Parceiro 0→1 inicia full sync; relay recém-conectado manda HANDSHAKE.',['HANDSHAKE','FULL_SNAPSHOT','ENCOUNTER_SYNC','LINK_SYNC','PARTY_SYNC'],'Se as regras mudaram, o líder (ou quem está sozinho) adota como efetivas e reenvia ENCOUNTER_SYNC + LINK_SYNC (+ PARTY_SYNC).'],
+ ['frame','Troca de sala','SoulLink_FrameUpdate','src/soullink.c:3761','Bridge escreveu outro room code.','—',['HANDSHAKE'],'Esquece a sessão do parceiro anterior e limpa o RX antes de se apresentar na sala nova.'],
+ ['frame','Outbox estourou','SoulLink_BeginFullSync','src/soullink.c:3828','outboxOverflowed ou fullSyncNeeded.','Parceiro online, sem snapshot em andamento.',['HANDSHAKE','PARTY_UPDATE','FULL_SNAPSHOT'],'Substitui o espelho inteiro em vez de depender de eventos perdidos.'],
+ ['frame','Pares mudaram','SoulLink_EvaluateLinks','src/soullink.c (chamado a cada frame)','Sem LINK_SYNC em andamento.','Só o líder envia.',['LINK_SYNC'],'Seguidor grava os pares invertidos; pares mortos viram PENDING_DEATH; excedentes viram PENDING_RELEASE.'],
+ ['frame','Ações pendentes','SoulLink_ProcessPendingActions','src/soullink.c:3088','Todo frame.','Fora de batalha, do PC e de gravação assíncrona; Pokémon no Day Care espera.',['MON_EVENT · RELEASED','MON_EVENT · WITHDRAWN','MON_EVENT · BOXED','PARTY_UPDATE'],'Executa PENDING_RELEASE / PENDING_DEATH e aplica o alvo de party linkada.'],
+ // reação
+ ['reacao','RELAY_STATUS recebido','SoulLink_HandleRelayStatus','src/soullink.c:2199','Relay ou bridge mudou o status.','—',['HANDSHAKE','PARTY_UPDATE','FULL_SNAPSHOT'],'Só relay: HANDSHAKE. Parceiro 0→1: full sync completo. 1→0: aborta transferências.'],
+ ['reacao','MON_EVENT recebido','SoulLink_HandleMonEvent','src/soullink.c:2012','Qualquer MON_EVENT.','Sempre responde, até duplicados ou fora de ordem.',['ACK'],'O remetente limpa a outbox até o seq confirmado.'],
+ ['reacao','Último chunk do snapshot','SoulLink_HandleFullSnapshot','src/soullink.c:1862','FULL_SNAPSHOT com LAST_CHUNK.','Revisão e sequência válidas.',['ACK'],'Confirma o nextEventSeq do snapshot.'],
+ ['reacao','HANDSHAKE recebido','SoulLink_HandleHandshake','src/soullink.c:2235','Parceiro se apresentou.','—',[],'Nada é enviado direto: troca de parceiro limpa histórico; regressão marca rewind para o próximo snapshot/LINK_SYNC.'],
+ ['reacao','ACK, HEARTBEAT, sync de rotas e party','HandleEncounterSync / HandlePartySync','src/soullink.c:2124, :2162','Pacotes de estado.','—',[],'Nada é enviado direto. ENCOUNTER_SYNC mescla rotas (ou substitui em rewind) e o seguidor adota as regras do líder. PARTY_SYNC aceito vira alvo aplicado depois.'],
+ // bridge / relay
+ ['infra','Cliente entra na sala','relay_server.py','tools/soullink/relay_server.py:365–466','HANDSHAKE chega ao relay.','Sala cheia: RELAY_STATUS(0,0) e desconecta. Mesmo trainerId: substitui e pulsa partnerOnline = 0 ao sobrevivente.',['RELAY_STATUS','HANDSHAKE'],'Broadcast de status para a sala e encaminha o HANDSHAKE.'],
+ ['infra','Cliente sai','relay_server.py','tools/soullink/relay_server.py:347–363','Socket TCP fecha.','—',['RELAY_STATUS'],'Quem ficou recebe partnerOnline = 0.'],
+ ['infra','Bridge conecta ou cai','bridge.py','tools/soullink/bridge.py:1282, :1360','Conexão TCP com o relay muda.','—',['RELAY_STATUS'],'Injetado direto no mailbox da própria ROM, sem passar pelo relay.'],
+ ['infra','HANDSHAKE de outra sala','bridge.py','tools/soullink/bridge.py:1059–1136','roomCode diferente de --room.','—',[],'Descarta e trava TX/RX (fence) até a sala bater.'],
+ ['infra','Regras do TOML','bridge.py','tools/soullink/bridge.py (_current_bridge_flags)','Todo ciclo do bridge.','[rules] linked_encounters, delete_extra_route_catches, linked_party.',[],'Bits escritos em bridgeFlags; a ROM percebe no frame seguinte.'],
+ ['infra','Encaminhamento','relay_server.py','tools/soullink/relay_server.py:95–105','Pacote de cliente.','RELAY_STATUS vindo de cliente é ignorado.',[],'Todo o resto vai em bruto para o outro jogador da sala.']
+];
+
+const pks=[
+ [1,'HANDSHAKE','48 B','Ambas as ROMs','—'],
+ [2,'FULL_SNAPSHOT','12 B + até 12 registros','Ambas (full sync)','ACK no último chunk'],
+ [3,'PARTY_UPDATE','200 B','Ambas','Estado completo; o próximo substitui'],
+ [4,'MON_EVENT','40 B','Ambas','Outbox + ACK + reenvio'],
+ [5,'ACK','8 B','Ambas','—'],
+ [6,'HEARTBEAT','8 B','Ambas','—'],
+ [7,'RELAY_STATUS','4 B','Relay ou bridge','—'],
+ [8,'LINK_SYNC','16 B + até 20 pares','Só o líder','Chunks até LAST_CHUNK'],
+ [9,'ENCOUNTER_SYNC','40 B','Ambas','Reenviado em todo full sync'],
+ [10,'PARTY_SYNC','24 B','Ambas (linked_party)','Revisão; empate vence o líder']
+];
+
+const rules=[
+ ['linked_encounters','Liga o rastreio por rota em OnWildBattleResult e o evento ENCOUNTER_FAILED. Pareia o primeiro Pokémon de cada rota; captura de um lado com falha do outro vira PENDING_RELEASE. Starters e presentes pareiam normalmente.'],
+ ['delete_extra_route_catches','Com linked_encounters, a segunda captura numa rota já resolvida ganha PENDING_RELEASE. Desligado, ela entra na fila normal de pareamento sem olhar o local.'],
+ ['linked_party','Liga PARTY_SYNC em OnMonMovedPC e a aplicação do alvo em ProcessPendingActions. Morte pendente tem prioridade; PC cheio ou Day Care mantêm pendente.'],
+ ['Quem manda nas regras','O líder (menor trainerId) define as regras efetivas: viajam em ENCOUNTER_SYNC e LINK_SYNC, e o seguidor adota.'],
+ ['Sem loop','isApplyingPartySync impede reenvio de PARTY_SYNC enquanto a party é ajustada; isProcessingIncoming impede que ganchos disparem eventos durante o processamento de pacotes.'],
+ ['Só em lugar seguro','Mortes, solturas e party linkada nunca rodam em batalha, no PC ou durante gravação assíncrona.']
+];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const $=id=>document.getElementById(id);
+let cur=scen[0].id, filt='todos', timer=null;
+
+function stepHtml(s,i){
+ let lane;
+ if(s.at!==undefined){const c=L[s.at]+1;lane=`<div class="self" style="grid-column:${c}"></div>`}
+ else{const a=L[s.f],b=L[s.to],lo=Math.min(a,b)+1,hi=Math.max(a,b)+2;lane=`<div class="ar ${b>a?'r':'l'}" style="grid-column:${lo}/${hi};margin-inline:${50/(hi-lo)}%"><b>${esc(s.p)}</b></div>`}
+ return `<li><div class="lanes">${lane}</div><div class="txt"><i>${i+1}</i><span>${s.p?`<b>${esc(s.p)}.</b> `:''}${esc(s.t)}</span></div></li>`;
+}
+function drawScn(){
+ $('scn').innerHTML=scen.map(s=>`<button data-s="${s.id}" aria-pressed="${s.id===cur}">${esc(s.n)}</button>`).join('');
+ const ol=$('steps');ol.classList.remove('play');clearInterval(timer);
+ ol.innerHTML=scen.find(s=>s.id===cur).steps.map(stepHtml).join('');
+}
+$('scn').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=b.dataset.s;drawScn()}});
+$('play').addEventListener('click',()=>{
+ const ol=$('steps'),li=[...ol.children];let k=0;clearInterval(timer);
+ ol.classList.add('play');li.forEach(x=>x.classList.remove('on'));
+ const tick=()=>{if(k<li.length)li[k++].classList.add('on');else{clearInterval(timer);ol.classList.remove('play')}};
+ tick();timer=setInterval(tick,matchMedia('(prefers-reduced-motion:reduce)').matches?300:900);
+});
+
+const groups=[['todos','Todos'],['jogo','Ganchos do jogo'],['frame','Loop de frame'],['reacao','Reação a pacote'],['infra','Bridge e relay']];
+function drawCat(){
+ $('flt').innerHTML=groups.map(([k,n])=>`<button data-g="${k}" aria-pressed="${k===filt}">${n}</button>`).join('');
+ const q=$('q').value.trim().toLowerCase();
+ const rows=cat.filter(c=>(filt==='todos'||c[0]===filt)&&(!q||c.join(' ').toLowerCase().includes(q)));
+ $('cat').innerHTML=rows.map(([g,n,fn,loc,when,cond,sends,rx])=>`<article class="card"><h3>${esc(n)}<small>${esc(fn)}</small></h3><code>${esc(loc)}</code><dl><dt>Quando</dt><dd>${esc(when)}</dd><dt>Condições</dt><dd>${esc(cond)}</dd><dt>Envia</dt><dd>${sends.length?sends.map(p=>`<span class="pk">${esc(p)}</span>`).join(''):'<span class="tag">nada pela rede</span>'}</dd><dt>No parceiro</dt><dd>${esc(rx)}</dd></dl></article>`).join('')||'<p>Nenhum gatilho encontrado.</p>';
+}
+$('flt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){filt=b.dataset.g;drawCat()}});
+$('q').addEventListener('input',drawCat);
+addEventListener('claude:export',e=>e.detail.setRows('#cat',cat.map(c=>({Grupo:c[0],Gatilho:c[1],Função:c[2],Local:c[3],Quando:c[4],Condições:c[5],Envia:c[6].join(', '),'No parceiro':c[7]}))));
+
+$('pk').innerHTML=pks.map(r=>`<tr>${r.map((v,i)=>`<td>${i===1?`<span class="pk">${esc(v)}</span>`:esc(v)}</td>`).join('')}</tr>`).join('');
+$('rules').innerHTML=rules.map(([h,t])=>`<article class="card"><h3>${esc(h)}</h3><p style="margin:0">${esc(t)}</p></article>`).join('');
+
+drawScn();drawCat();
+}
+</script>
+</body>
+</html>

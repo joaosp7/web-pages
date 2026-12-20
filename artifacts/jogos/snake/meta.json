@@ -1,0 +1,10 @@
+{
+  "title": "Snake — jogo da cobrinha",
+  "description": "Jogo da cobrinha jogável no navegador (setas/WASD, toque e D-pad), inspirado no meu projeto Snake em Rust/WebAssembly.",
+  "date": "2026-12-20",
+  "tags": [
+    "jogo",
+    "snake",
+    "rust"
+  ]
+}

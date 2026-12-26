@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exclusivos de Pokémon Shield</title>
+<meta name="claude:search" content="Checklist em português dos Pokémon exclusivos de Pokémon Shield, jogo base e DLCs. A pessoa marca o que capturou, filtra por capturados e faltando, busca por nome ou local e lê como capturar cada um. Cartões coloridos por tipo sobre magenta e ciano. Também: tracker, pokédex, lista de captura.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c0713);--ink:light-dark(#2a0a1c,#ffeaf3);--mut:light-dark(#74485e,#d3a3b9);--card:light-dark(#fff0f6,#320f23);--line:light-dark(#e9bfd2,#64304a);--hot:light-dark(#b3125b,#ff80b5);--on:light-dark(#fff,#2a0a1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Exo 2",system-ui,sans-serif;overflow-x:clip}
+header{background:#a50f52;color:#fff}
+.in{max-width:1240px;margin:auto;padding:24px max(5vw,16px)}
+header .in{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0;font-weight:800;max-width:14ch}
+#num{font-size:clamp(44px,8vw,80px);font-weight:800;line-height:1;margin:0}
+#num small{font-size:.4em}
+#bar{height:12px;background:#6d0734}#bar i{display:block;height:100%;width:0;background:#39d5e6;transition:width .3s}
+nav .in{display:flex;flex-wrap:wrap;gap:12px;padding-block:20px 8px}
+input[type=search]{flex:1 1 220px}
+input[type=search],select,button{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--on);font-weight:700}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+:focus-visible{outline:3px solid #19a9bd;outline-offset:2px}
+#st{color:var(--mut);margin:0;font-size:14px}
+h2{font-size:28px;line-height:1.1;margin:28px 0 4px}section>p{margin:0 0 14px;color:var(--mut);max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:14px}
+article{background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.top{display:flex;gap:14px;padding:14px 14px 0}
+.pic{flex:none;width:104px;height:104px;border-radius:14px;display:grid;place-items:center;position:relative;color:#fff;font-weight:800;font-size:30px;text-shadow:0 1px 3px #0009;overflow:hidden;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%)}
+.pic.ok{background:color-mix(in srgb,var(--a) 28%,var(--bg))}.pic.ok span{display:none}
+.pic:not(.ok) img{opacity:0}
+.pic img{position:absolute;inset:4px;width:96px;height:96px;object-fit:contain}
+h3{margin:0;font-size:20px;line-height:1.15}.n{color:var(--mut);font-size:14px}
+.ty{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.ty b{font-size:13px;padding:1px 9px;border-radius:9px;background:var(--a);color:#fff}
+dl{margin:0;padding:12px 14px;flex:1;font-size:15px}dt{font-weight:700;color:var(--hot);font-size:14px}dd{margin:0 0 8px}
+.ft{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;padding:4px 14px;border-top:1px solid var(--line)}
+label{display:flex;gap:10px;align-items:center;min-height:48px;font-weight:700;cursor:pointer;margin-right:auto}
+label input{width:24px;height:24px;accent-color:#0b8fa3}
+a{color:var(--hot)}.ft a{min-height:44px;display:inline-flex;align-items:center;font-size:15px}
+article.got{box-shadow:inset 0 0 0 3px #19a9bd}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2a0a1c;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;width:max-content;max-width:92vw}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="in"><h1>Exclusivos de Pokémon Shield</h1><p id="num" aria-live="polite"></p></div><div id="bar"><i></i></div></header>
+<nav><div class="in"><input type="search" id="q" placeholder="Buscar nome, número ou local" aria-label="Buscar">
+<div class="seg" id="seg"><button data-s="all">Todos</button><button data-s="no">Não capturados</button><button data-s="yes">Capturados</button></div>
+<select id="area" aria-label="Onde capturar"><option value="">Todas as áreas</option><option value="b">Jogo base</option><option value="a">Isle of Armor</option><option value="t">Crown Tundra</option></select>
+<p id="st" role="status">Carregando suas capturas…</p></div></nav>
+<main class="in" id="m"></main>
+<footer class="in"><p id="st2" class="n">Locais e lista de exclusivos: <a href="https://www.serebii.net/swordshield/exclusives.shtml">Serebii.net</a>. Os nomes dos locais seguem o jogo, em inglês. Página de fã, sem ligação com Nintendo ou The Pokémon Company.</p></footer>
+<div id="toast" hidden><span></span><button id="undo">Desfazer</button></div>
+<script>{
+const D=[
+{
+"id": "ponyta",
+"n": "077",
+"name": "Ponyta de Galar",
+"t": [
+"psychic"
+],
+"g": "base",
+"how": "Capture na natureza ou em reides Max.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Glimwood Tangle"
+],
+[
+"Jogo base, reides Max",
+"Bridge Field"
+],
+[
+"Crown Tundra, na natureza",
+"Old Cemetery"
+],
+[
+"Crown Tundra, reides Max",
+"Giant's Bed, Snowslide Slope, Path to the Peak, Ballimere Lake"
+]
+],
+"ar": [
+"b",
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/077-g.png",
+"url": "https://www.serebii.net/pokedex-swsh/ponyta/#location"
+},
+{
+"id": "rapidash",
+"n": "078",
+"name": "Rapidash de Galar",
+"t": [
+"psychic",
+"fairy"
+],
+"g": "base",
+"how": "Evolui de Ponyta de Galar no nível 40.",
+"loc": [
+[
+"Jogo base, reides Max",
+"Bridge Field, Hammerlocke Hills, Lake of Outrage, Rolling Fields"
+],
+[
+"Crown Tundra, na natureza",
+"Old Cemetery"
+],
+[
+"Crown Tundra, reides Max",
+"Giant's Bed, Snowslide Slope, Path to the Peak, Ballimere Lake"
+]
+],
+"ar": [
+"b",
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/078-g.png",
+"url": "https://www.serebii.net/pokedex-swsh/rapidash/#location"
+},
+{
+"id": "gengar-gmax",
+"n": "094",
+"name": "Gengar Gigantamax",
+"t": [
+"ghost",
+"poison"
+],
+"g": "g",
+"how": "Vença a reide Gigantamax e capture-o no final.",
+"loc": [
+[
+"Jogo base, reides Gigantamax",
+"Stony Wilderness"
+],
+[
+"Crown Tundra, reides Gigantamax",
+"Slippery Slope, Old Cemetery, Giant's Foot, Frigid Sea, Ballimere Lake"
+]
+],
+"ar": [
+"b",
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/094-gi.png",
+"url": "https://www.serebii.net/pokedex-swsh/gengar/#location"
+},
+{
+"id": "lapras-gmax",
+"n": "131",
+"name": "Lapras Gigantamax",
+"t": [
+"water",
+"ice"
+],
+"g": "g",
+"how": "Vença a reide Gigantamax e capture-o no final.",
+"loc": [
+[
+"Jogo base, reides Gigantamax",
+"Giant's Seat"
+],
+[
+"Crown Tundra, reides Gigantamax",
+"Giant's Bed, Frigid Sea"
+]
+],
+"ar": [
+"b",
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/131-gi.png",
+"url": "https://www.serebii.net/pokedex-swsh/lapras/#location"
+},
+{
+"id": "kabuto",
+"n": "140",
+"name": "Kabuto",
+"t": [
+"rock",
+"water"
+],
+"g": "t",
+"how": "Capture na natureza ou em reides Max.",
+"loc": [
+[
+"Crown Tundra, na natureza",
+"Giant's Foot, Roaring-Sea Caves"
+],
+[
+"Crown Tundra, reides Max",
+"Giant's Bed, Snowslide Slope, Giant's Foot, Frigid Sea, Ballimere Lake"
+]
+],
+"ar": [
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/140.png",
+"url": "https://www.serebii.net/pokedex-swsh/kabuto/#location"
+},
+{
+"id": "kabutops",
+"n": "141",
+"name": "Kabutops",
+"t": [
+"rock",
+"water"
+],
+"g": "t",
+"how": "Evolui de Kabuto no nível 40.",
+"loc": [
+[
+"Crown Tundra, na natureza",
+"Roaring-Sea Caves"
+],
+[
+"Crown Tundra, reides Max",
+"Giant's Bed, Snowslide Slope, Giant's Foot, Frigid Sea, Ballimere Lake"
+]
+],
+"ar": [
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/141.png",
+"url": "https://www.serebii.net/pokedex-swsh/kabutops/#location"
+},
+{
+"id": "heracross",
+"n": "214",
+"name": "Heracross",
+"t": [
+"bug",
+"fighting"
+],
+"g": "a",
+"how": "Capture na natureza ou em reides Max.",
+"loc": [
+[
+"Isle of Armor, na natureza",
+"Forest of Focus, Challenge Road, Training Lowlands"
+],
+[
+"Isle of Armor, reides Max",
+"Fields of Honor, Forest of Focus, Training Lowlands, Workout Sea"
+]
+],
+"ar": [
+"a"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/214.png",
+"url": "https://www.serebii.net/pokedex-swsh/heracross/#location"
+},
+{
+"id": "corsola",
+"n": "222",
+"name": "Corsola de Galar",
+"t": [
+"ghost"
+],
+"g": "base",
+"how": "Capture na natureza ou em reides Max.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Giant's Mirror"
+],
+[
+"Jogo base, reides Max",
+"Giant's Mirror, South Lake Miloch, Stony Wilderness, Watchtower Ruins"
+],
+[
+"Crown Tundra, reides Max",
+"Slippery Slope, Old Cemetery, Giant's Foot, Frigid Sea, Ballimere Lake"
+],
+[
+"Atenção",
+"A forma de Johto, obtida por troca na Isle of Armor, é outra."
+]
+],
+"ar": [
+"b",
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/222-g.png",
+"url": "https://www.serebii.net/pokedex-swsh/corsola/#location"
+},
+{
+"id": "larvitar",
+"n": "246",
+"name": "Larvitar",
+"t": [
+"rock",
+"ground"
+],
+"g": "base",
+"how": "Capture na natureza ou em reides Max.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Lake of Outrage"
+],
+[
+"Jogo base, reides Max",
+"Giant's Seat, Rolling Fields, Stony Wilderness"
+],
+[
+"Crown Tundra, na natureza",
+"Roaring-Sea Caves"
+]
+],
+"ar": [
+"b",
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/246.png",
+"url": "https://www.serebii.net/pokedex-swsh/larvitar/#location"
+},
+{
+"id": "pupitar",
+"n": "247",
+"name": "Pupitar",
+"t": [
+"rock",
+"ground"
+],
+"g": "base",
+"how": "Evolui de Larvitar no nível 30.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Lake of Outrage"
+],
+[
+"Jogo base, reides Max",
+"Giant's Seat, Rolling Fields, Stony Wilderness"
+]
+],
+"ar": [
+"b"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/247.png",
+"url": "https://www.serebii.net/pokedex-swsh/pupitar/#location"
+},
+{
+"id": "tyranitar",
+"n": "248",
+"name": "Tyranitar",
+"t": [
+"rock",
+"dark"
+],
+"g": "base",
+"how": "Evolui de Pupitar no nível 55.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Dusty Bowl"
+],
+[
+"Jogo base, reides Max",
+"Bridge Field, Dusty Bowl, Giant's Mirror, Giant's Seat, Rolling Fields, Stony Wilderness, West Lake Axewell"
+],
+[
+"Crown Tundra, na natureza",
+"Roaring-Sea Caves"
+]
+],
+"ar": [
+"b",
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/248.png",
+"url": "https://www.serebii.net/pokedex-swsh/tyranitar/#location"
+},
+{
+"id": "lugia",
+"n": "249",
+"name": "Lugia",
+"t": [
+"psychic",
+"flying"
+],
+"g": "t",
+"how": "Chefe final das Dynamax Adventures, no Max Lair. Só pode ser capturado uma vez por jogo salvo.",
+"loc": [
+[
+"Crown Tundra",
+"Max Lair"
+]
+],
+"ar": [
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/249.png",
+"url": "https://www.serebii.net/pokedex-swsh/lugia/#location"
+},
+{
+"id": "lotad",
+"n": "270",
+"name": "Lotad",
+"t": [
+"water",
+"grass"
+],
+"g": "base",
+"how": "Capture na natureza ou em reides Max.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Route 2, Dappled Grove, Rolling Fields, West Lake Axewell"
+],
+[
+"Jogo base, reides Max",
+"Bridge Field, Dappled Grove, Stony Wilderness"
+]
+],
+"ar": [
+"b"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/270.png",
+"url": "https://www.serebii.net/pokedex-swsh/lotad/#location"
+},
+{
+"id": "lombre",
+"n": "271",
+"name": "Lombre",
+"t": [
+"water",
+"grass"
+],
+"g": "base",
+"how": "Evolui de Lotad no nível 14.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Route 5, Dappled Grove, Giant's Cap, Giant's Seat, South Lake Miloch"
+],
+[
+"Jogo base, reides Max",
+"Bridge Field, Dappled Grove, Stony Wilderness"
+]
+],
+"ar": [
+"b"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/271.png",
+"url": "https://www.serebii.net/pokedex-swsh/lombre/#location"
+},
+{
+"id": "ludicolo",
+"n": "272",
+"name": "Ludicolo",
+"t": [
+"water",
+"grass"
+],
+"g": "base",
+"how": "Use uma Water Stone em Lombre.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Dappled Grove"
+],
+[
+"Jogo base, reides Max",
+"Bridge Field, Dappled Grove, Stony Wilderness"
+]
+],
+"ar": [
+"b"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/272.png",
+"url": "https://www.serebii.net/pokedex-swsh/ludicolo/#location"
+},
+{
+"id": "sableye",
+"n": "302",
+"name": "Sableye",
+"t": [
+"dark",
+"ghost"
+],
+"g": "base",
+"how": "Capture na natureza ou em reides Max.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Dusty Bowl"
+],
+[
+"Jogo base, reides Max",
+"Giant's Mirror, South Lake Miloch, Stony Wilderness, Watchtower Ruins, West Lake Axewell"
+],
+[
+"Crown Tundra, na natureza",
+"Lakeside Cave"
+],
+[
+"Crown Tundra, reides Max",
+"Slippery Slope, Giant's Bed, Old Cemetery, Snowslide Slope, Giant's Foot, Frigid Sea, Ballimere Lake"
+]
+],
+"ar": [
+"b",
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/302.png",
+"url": "https://www.serebii.net/pokedex-swsh/sableye/#location"
+},
+{
+"id": "lunatone",
+"n": "337",
+"name": "Lunatone",
+"t": [
+"rock",
+"psychic"
+],
+"g": "base",
+"how": "Capture na natureza ou em reides Max.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Route 8, Giant's Cap"
+],
+[
+"Jogo base, reides Max",
+"Stony Wilderness, Watchtower Ruins"
+]
+],
+"ar": [
+"b"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/337.png",
+"url": "https://www.serebii.net/pokedex-swsh/lunatone/#location"
+},
+{
+"id": "latias",
+"n": "380",
+"name": "Latias",
+"t": [
+"dragon",
+"psychic"
+],
+"g": "t",
+"how": "Chefe final das Dynamax Adventures, no Max Lair. Só pode ser capturado uma vez por jogo salvo.",
+"loc": [
+[
+"Crown Tundra",
+"Max Lair"
+]
+],
+"ar": [
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/380.png",
+"url": "https://www.serebii.net/pokedex-swsh/latias/#location"
+},
+{
+"id": "kyogre",
+"n": "382",
+"name": "Kyogre",
+"t": [
+"water"
+],
+"g": "t",
+"how": "Chefe final das Dynamax Adventures, no Max Lair. Só pode ser capturado uma vez por jogo salvo.",
+"loc": [
+[
+"Crown Tundra",
+"Max Lair"
+]
+],
+"ar": [
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/382.png",
+"url": "https://www.serebii.net/pokedex-swsh/kyogre/#location"
+},
+{
+"id": "gible",
+"n": "443",
+"name": "Gible",
+"t": [
+"dragon",
+"ground"
+],
+"g": "t",
+"how": "Capture na natureza ou em reides Max.",
+"loc": [
+[
+"Crown Tundra, na natureza",
+"Tunnel to the Top"
+],
+[
+"Crown Tundra, reides Max",
+"Giant's Bed, Path to the Peak, Frigid Sea, Three-Point Pass, Ballimere Lake"
+]
+],
+"ar": [
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/443.png",
+"url": "https://www.serebii.net/pokedex-swsh/gible/#location"
+},
+{
+"id": "gabite",
+"n": "444",
+"name": "Gabite",
+"t": [
+"dragon",
+"ground"
+],
+"g": "t",
+"how": "Evolui de Gible no nível 24.",
+"loc": [
+[
+"Crown Tundra, reides Max",
+"Giant's Bed, Path to the Peak, Frigid Sea, Three-Point Pass, Ballimere Lake"
+]
+],
+"ar": [
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/444.png",
+"url": "https://www.serebii.net/pokedex-swsh/gabite/#location"
+},
+{
+"id": "garchomp",
+"n": "445",
+"name": "Garchomp",
+"t": [
+"dragon",
+"ground"
+],
+"g": "t",
+"how": "Evolui de Gabite no nível 48.",
+"loc": [
+[
+"Crown Tundra, na natureza",
+"Tunnel to the Top, Path to the Peak"
+],
+[
+"Crown Tundra, reides Max",
+"Giant's Bed, Path to the Peak, Frigid Sea, Three-Point Pass, Ballimere Lake"
+]
+],
+"ar": [
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/445.png",
+"url": "https://www.serebii.net/pokedex-swsh/garchomp/#location"
+},
+{
+"id": "croagunk",
+"n": "453",
+"name": "Croagunk",
+"t": [
+"poison",
+"fighting"
+],
+"g": "base",
+"how": "Capture na natureza ou em reides Max.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Bridge Field, Dusty Bowl, Galar Mine No. 2, Giant's Cap, Motostoke Outskirts, Stony Wilderness"
+],
+[
+"Jogo base, reides Max",
+"Dusty Bowl, North Lake Miloch, Rolling Fields, South Lake Miloch, Stony Wilderness"
+],
+[
+"Isle of Armor, na natureza",
+"Soothing Wetlands, Forest of Focus"
+],
+[
+"Isle of Armor, reides Max",
+"Fields of Honor, Challenge Beach, Challenge Road, Honeycalm Sea"
+]
+],
+"ar": [
+"b",
+"a"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/453.png",
+"url": "https://www.serebii.net/pokedex-swsh/croagunk/#location"
+},
+{
+"id": "toxicroak",
+"n": "454",
+"name": "Toxicroak",
+"t": [
+"poison",
+"fighting"
+],
+"g": "base",
+"how": "Evolui de Croagunk no nível 37.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Stony Wilderness"
+],
+[
+"Jogo base, reides Max",
+"Dusty Bowl, North Lake Miloch, Rolling Fields, South Lake Miloch, Stony Wilderness"
+],
+[
+"Isle of Armor, na natureza",
+"Challenge Road, Training Lowlands"
+],
+[
+"Isle of Armor, reides Max",
+"Fields of Honor, Challenge Beach, Challenge Road, Honeycalm Sea"
+]
+],
+"ar": [
+"b",
+"a"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/454.png",
+"url": "https://www.serebii.net/pokedex-swsh/toxicroak/#location"
+},
+{
+"id": "palkia",
+"n": "484",
+"name": "Palkia",
+"t": [
+"water",
+"dragon"
+],
+"g": "t",
+"how": "Chefe final das Dynamax Adventures, no Max Lair. Só pode ser capturado uma vez por jogo salvo.",
+"loc": [
+[
+"Crown Tundra",
+"Max Lair"
+]
+],
+"ar": [
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/484.png",
+"url": "https://www.serebii.net/pokedex-swsh/palkia/#location"
+},
+{
+"id": "basculin",
+"n": "550",
+"name": "Basculin (Listra Azul)",
+"t": [
+"water"
+],
+"g": "base",
+"how": "Capture na natureza ou em reides Max.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Hulbury, Motostoke Riverbank, North Lake Miloch"
+],
+[
+"Jogo base, reides Max",
+"Bridge Field, East Lake Axewell, Giant's Cap, Giant's Mirror, Lake of Outrage, North Lake Miloch, South Lake Miloch, West Lake Axewell"
+],
+[
+"Isle of Armor, reides Max",
+"Soothing Wetlands, Forest of Focus, Challenge Beach, Courageous Cavern"
+],
+[
+"Crown Tundra, na natureza",
+"Giant's Bed, Snowslide Slope, Giant's Foot, Roaring-Sea Caves, Frigid Sea, Ballimere Lake"
+],
+[
+"Crown Tundra, reides Max",
+"Giant's Bed, Giant's Foot, Frigid Sea, Ballimere Lake"
+]
+],
+"ar": [
+"b",
+"a",
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/550-b.png",
+"url": "https://www.serebii.net/pokedex-swsh/basculin/#location"
+},
+{
+"id": "solosis",
+"n": "577",
+"name": "Solosis",
+"t": [
+"psychic"
+],
+"g": "base",
+"how": "Capture na natureza ou em reides Max.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Giant's Cap"
+],
+[
+"Jogo base, reides Max",
+"Stony Wilderness, Watchtower Ruins"
+],
+[
+"Crown Tundra, na natureza",
+"Slippery Slope, Frostpoint Field"
+],
+[
+"Crown Tundra, reides Max",
+"Giant's Bed, Snowslide Slope, Path to the Peak, Ballimere Lake"
+]
+],
+"ar": [
+"b",
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/577.png",
+"url": "https://www.serebii.net/pokedex-swsh/solosis/#location"
+},
+{
+"id": "duosion",
+"n": "578",
+"name": "Duosion",
+"t": [
+"psychic"
+],
+"g": "base",
+"how": "Evolui de Solosis no nível 32.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Dusty Bowl"
+],
+[
+"Jogo base, reides Max",
+"Stony Wilderness, Watchtower Ruins"
+],
+[
+"Crown Tundra, na natureza",
+"Slippery Slope, Frostpoint Field"
+],
+[
+"Crown Tundra, reides Max",
+"Giant's Bed, Snowslide Slope, Path to the Peak, Ballimere Lake"
+]
+],
+"ar": [
+"b",
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/578.png",
+"url": "https://www.serebii.net/pokedex-swsh/duosion/#location"
+},
+{
+"id": "reuniclus",
+"n": "579",
+"name": "Reuniclus",
+"t": [
+"psychic"
+],
+"g": "base",
+"how": "Evolui de Duosion no nível 41.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Lake of Outrage"
+],
+[
+"Jogo base, reides Max",
+"Stony Wilderness, Watchtower Ruins"
+],
+[
+"Crown Tundra, na natureza",
+"Slippery Slope, Frostpoint Field"
+],
+[
+"Crown Tundra, reides Max",
+"Giant's Bed, Snowslide Slope, Path to the Peak, Ballimere Lake"
+]
+],
+"ar": [
+"b",
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/579.png",
+"url": "https://www.serebii.net/pokedex-swsh/reuniclus/#location"
+},
+{
+"id": "vullaby",
+"n": "629",
+"name": "Vullaby",
+"t": [
+"dark",
+"flying"
+],
+"g": "base",
+"how": "Capture na natureza ou em reides Max.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Route 8, Bridge Field, Stony Wilderness"
+],
+[
+"Jogo base, reides Max",
+"Bridge Field, Dusty Bowl, East Lake Axewell, Giant's Mirror, Rolling Fields, Stony Wilderness, West Lake Axewell"
+],
+[
+"Isle of Armor, na natureza",
+"Potbottom Desert"
+],
+[
+"Isle of Armor, reides Max",
+"Challenge Road, Loop Lagoon, Workout Sea, Stepping-Stone Sea"
+]
+],
+"ar": [
+"b",
+"a"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/629.png",
+"url": "https://www.serebii.net/pokedex-swsh/vullaby/#location"
+},
+{
+"id": "mandibuzz",
+"n": "630",
+"name": "Mandibuzz",
+"t": [
+"dark",
+"flying"
+],
+"g": "base",
+"how": "Evolui de Vullaby no nível 54.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Dusty Bowl, Lake of Outrage"
+],
+[
+"Jogo base, reides Max",
+"Bridge Field, Dusty Bowl, East Lake Axewell, Giant's Mirror, Rolling Fields, Stony Wilderness, West Lake Axewell"
+],
+[
+"Isle of Armor, na natureza",
+"Challenge Road, Potbottom Desert"
+],
+[
+"Isle of Armor, reides Max",
+"Challenge Road, Loop Lagoon, Workout Sea, Stepping-Stone Sea"
+]
+],
+"ar": [
+"b",
+"a"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/630.png",
+"url": "https://www.serebii.net/pokedex-swsh/mandibuzz/#location"
+},
+{
+"id": "thundurus",
+"n": "642",
+"name": "Thundurus",
+"t": [
+"electric",
+"flying"
+],
+"g": "t",
+"how": "Chefe final das Dynamax Adventures, no Max Lair. Só pode ser capturado uma vez por jogo salvo.",
+"loc": [
+[
+"Crown Tundra",
+"Max Lair"
+]
+],
+"ar": [
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/642.png",
+"url": "https://www.serebii.net/pokedex-swsh/thundurus/#location"
+},
+{
+"id": "zekrom",
+"n": "644",
+"name": "Zekrom",
+"t": [
+"dragon",
+"electric"
+],
+"g": "t",
+"how": "Chefe final das Dynamax Adventures, no Max Lair. Só pode ser capturado uma vez por jogo salvo.",
+"loc": [
+[
+"Crown Tundra",
+"Max Lair"
+]
+],
+"ar": [
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/644.png",
+"url": "https://www.serebii.net/pokedex-swsh/zekrom/#location"
+},
+{
+"id": "spritzee",
+"n": "682",
+"name": "Spritzee",
+"t": [
+"fairy"
+],
+"g": "base",
+"how": "Capture na natureza ou em reides Max.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Route 5, Giant's Mirror, Glimwood Tangle, Stony Wilderness"
+],
+[
+"Jogo base, reides Max",
+"Bridge Field, Hammerlocke Hills, Lake of Outrage, Rolling Fields"
+]
+],
+"ar": [
+"b"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/682.png",
+"url": "https://www.serebii.net/pokedex-swsh/spritzee/#location"
+},
+{
+"id": "aromatisse",
+"n": "683",
+"name": "Aromatisse",
+"t": [
+"fairy"
+],
+"g": "base",
+"how": "Troque Spritzee segurando um Sachet.",
+"loc": [
+[
+"Jogo base, reides Max",
+"Bridge Field, Hammerlocke Hills, Lake of Outrage, Rolling Fields"
+]
+],
+"ar": [
+"b"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/683.png",
+"url": "https://www.serebii.net/pokedex-swsh/aromatisse/#location"
+},
+{
+"id": "skrelp",
+"n": "690",
+"name": "Skrelp",
+"t": [
+"poison",
+"water"
+],
+"g": "a",
+"how": "Capture na natureza ou em reides Max.",
+"loc": [
+[
+"Isle of Armor, na natureza",
+"Workout Sea, Stepping-Stone Sea, Insular Sea, Honeycalm Sea, Honeycalm Island"
+],
+[
+"Isle of Armor, reides Max",
+"Workout Sea, Stepping-Stone Sea, Insular Sea, Honeycalm Sea"
+]
+],
+"ar": [
+"a"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/690.png",
+"url": "https://www.serebii.net/pokedex-swsh/skrelp/#location"
+},
+{
+"id": "dragalge",
+"n": "691",
+"name": "Dragalge",
+"t": [
+"poison",
+"dragon"
+],
+"g": "a",
+"how": "Evolui de Skrelp no nível 48.",
+"loc": [
+[
+"Isle of Armor, na natureza",
+"Workout Sea, Stepping-Stone Sea, Insular Sea, Honeycalm Sea, Honeycalm Island"
+],
+[
+"Isle of Armor, reides Max",
+"Workout Sea, Stepping-Stone Sea, Insular Sea, Honeycalm Sea"
+]
+],
+"ar": [
+"a"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/691.png",
+"url": "https://www.serebii.net/pokedex-swsh/dragalge/#location"
+},
+{
+"id": "goomy",
+"n": "704",
+"name": "Goomy",
+"t": [
+"dragon"
+],
+"g": "base",
+"how": "Capture na natureza ou em reides Max.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Lake of Outrage"
+],
+[
+"Jogo base, reides Max",
+"Axew's Eye, Rolling Fields"
+],
+[
+"Isle of Armor, na natureza",
+"Forest of Focus, Soothing Wetlands, Challenge Beach"
+],
+[
+"Isle of Armor, reides Max",
+"Loop Lagoon, Workout Sea, Honeycalm Sea"
+]
+],
+"ar": [
+"b",
+"a"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/704.png",
+"url": "https://www.serebii.net/pokedex-swsh/goomy/#location"
+},
+{
+"id": "sliggoo",
+"n": "705",
+"name": "Sliggoo",
+"t": [
+"dragon"
+],
+"g": "base",
+"how": "Evolui de Goomy no nível 40.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Lake of Outrage"
+],
+[
+"Jogo base, reides Max",
+"Axew's Eye, Rolling Fields"
+],
+[
+"Isle of Armor, reides Max",
+"Loop Lagoon, Workout Sea, Honeycalm Sea"
+]
+],
+"ar": [
+"b",
+"a"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/705.png",
+"url": "https://www.serebii.net/pokedex-swsh/sliggoo/#location"
+},
+{
+"id": "goodra",
+"n": "706",
+"name": "Goodra",
+"t": [
+"dragon"
+],
+"g": "base",
+"how": "Evolui de Sliggoo a partir do nível 50, com chuva ou neblina no local.",
+"loc": [
+[
+"Jogo base, reides Max",
+"Axew's Eye, Rolling Fields"
+],
+[
+"Isle of Armor, reides Max",
+"Loop Lagoon, Workout Sea, Honeycalm Sea"
+]
+],
+"ar": [
+"b",
+"a"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/706.png",
+"url": "https://www.serebii.net/pokedex-swsh/goodra/#location"
+},
+{
+"id": "yveltal",
+"n": "717",
+"name": "Yveltal",
+"t": [
+"dark",
+"flying"
+],
+"g": "t",
+"how": "Chefe final das Dynamax Adventures, no Max Lair. Só pode ser capturado uma vez por jogo salvo.",
+"loc": [
+[
+"Crown Tundra",
+"Max Lair"
+]
+],
+"ar": [
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/717.png",
+"url": "https://www.serebii.net/pokedex-swsh/yveltal/#location"
+},
+{
+"id": "oranguru",
+"n": "765",
+"name": "Oranguru",
+"t": [
+"normal",
+"psychic"
+],
+"g": "base",
+"how": "Capture na natureza ou em reides Max.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Glimwood Tangle"
+],
+[
+"Jogo base, reides Max",
+"Bridge Field, East Lake Axewell, Motostoke Riverbank, Rolling Fields, Stony Wilderness"
+],
+[
+"Isle of Armor, na natureza",
+"Forest of Focus"
+],
+[
+"Isle of Armor, reides Max",
+"Soothing Wetlands, Challenge Beach, Training Lowlands, Stepping-Stone Sea"
+]
+],
+"ar": [
+"b",
+"a"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/765.png",
+"url": "https://www.serebii.net/pokedex-swsh/oranguru/#location"
+},
+{
+"id": "drampa",
+"n": "780",
+"name": "Drampa",
+"t": [
+"normal",
+"dragon"
+],
+"g": "base",
+"how": "Capture na natureza ou em reides Max.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Lake of Outrage"
+],
+[
+"Jogo base, reides Max",
+"Axew's Eye, Rolling Fields"
+],
+[
+"Isle of Armor, reides Max",
+"Workout Sea, Honeycalm Sea"
+],
+[
+"Crown Tundra, reides Max",
+"Giant's Bed, Path to the Peak, Frigid Sea, Three-Point Pass, Ballimere Lake"
+]
+],
+"ar": [
+"b",
+"a",
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/780.png",
+"url": "https://www.serebii.net/pokedex-swsh/drampa/#location"
+},
+{
+"id": "lunala",
+"n": "792",
+"name": "Lunala",
+"t": [
+"psychic",
+"ghost"
+],
+"g": "t",
+"how": "Chefe final das Dynamax Adventures, no Max Lair. Só pode ser capturado uma vez por jogo salvo.",
+"loc": [
+[
+"Crown Tundra",
+"Max Lair"
+]
+],
+"ar": [
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/792.png",
+"url": "https://www.serebii.net/pokedex-swsh/lunala/#location"
+},
+{
+"id": "appletun-gmax",
+"n": "842",
+"name": "Appletun Gigantamax",
+"t": [
+"grass",
+"dragon"
+],
+"g": "g",
+"how": "Vença a reide Gigantamax e capture-o no final.",
+"loc": [
+[
+"Jogo base, reides Gigantamax",
+"Dappled Grove"
+],
+[
+"Isle of Armor, reides Gigantamax",
+"Loop Lagoon"
+]
+],
+"ar": [
+"b",
+"a"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/842-gi.png",
+"url": "https://www.serebii.net/pokedex-swsh/appletun/#location"
+},
+{
+"id": "appletun",
+"n": "842",
+"name": "Appletun",
+"t": [
+"grass",
+"dragon"
+],
+"g": "base",
+"how": "Use uma Sweet Apple em Applin. O item é exclusivo de Shield.",
+"loc": [
+[
+"Jogo base, reides Max",
+"Axew's Eye, Bridge Field, Dappled Grove, Giant's Mirror, Stony Wilderness"
+],
+[
+"Isle of Armor, na natureza",
+"Stepping-Stone Sea"
+],
+[
+"Isle of Armor, reides Max",
+"Loop Lagoon, Workout Sea, Honeycalm Sea"
+]
+],
+"ar": [
+"b",
+"a"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/842.png",
+"url": "https://www.serebii.net/pokedex-swsh/appletun/#location"
+},
+{
+"id": "cursola",
+"n": "864",
+"name": "Cursola",
+"t": [
+"ghost"
+],
+"g": "base",
+"how": "Evolui de Corsola de Galar no nível 38.",
+"loc": [
+[
+"Jogo base, reides Max",
+"Giant's Mirror, South Lake Miloch, Stony Wilderness, Watchtower Ruins"
+],
+[
+"Isle of Armor, reides Max",
+"Challenge Beach, Courageous Cavern, Stepping-Stone Sea"
+],
+[
+"Crown Tundra, reides Max",
+"Slippery Slope, Old Cemetery, Giant's Foot, Frigid Sea, Ballimere Lake"
+]
+],
+"ar": [
+"b",
+"a",
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/864.png",
+"url": "https://www.serebii.net/pokedex-swsh/cursola/#location"
+},
+{
+"id": "eiscue",
+"n": "875",
+"name": "Eiscue",
+"t": [
+"ice"
+],
+"g": "base",
+"how": "Capture na natureza ou em reides Max.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Route 10, Lake of Outrage"
+],
+[
+"Jogo base, reides Max",
+"Dusty Bowl, Giant's Cap, Giant's Seat, Hammerlocke Hills, Stony Wilderness"
+],
+[
+"Crown Tundra, na natureza",
+"Frigid Sea"
+],
+[
+"Crown Tundra, reides Max",
+"Giant's Bed, Frigid Sea"
+]
+],
+"ar": [
+"b",
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/875.png",
+"url": "https://www.serebii.net/pokedex-swsh/eiscue/#location"
+},
+{
+"id": "indeedee",
+"n": "876",
+"name": "Indeedee (Fêmea)",
+"t": [
+"psychic",
+"normal"
+],
+"g": "base",
+"how": "Capture na natureza ou em reides Max.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Glimwood Tangle, Lake of Outrage"
+],
+[
+"Jogo base, reides Max",
+"Bridge Field, East Lake Axewell, Hammerlocke Hills, Motostoke Riverbank, Rolling Fields, Stony Wilderness"
+],
+[
+"Isle of Armor, reides Max",
+"Soothing Wetlands, Challenge Beach, Training Lowlands, Stepping-Stone Sea"
+],
+[
+"Crown Tundra, na natureza",
+"Ballimere Lake"
+],
+[
+"Crown Tundra, reides Max",
+"Giant's Bed, Snowslide Slope, Path to the Peak, Ballimere Lake"
+]
+],
+"ar": [
+"b",
+"a",
+"t"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/876-f.png",
+"url": "https://www.serebii.net/pokedex-swsh/indeedee/#location"
+},
+{
+"id": "zamazenta",
+"n": "889",
+"name": "Zamazenta",
+"t": [
+"fighting"
+],
+"g": "base",
+"how": "Lendário da capa. Capturado na história, depois de vencer o Campeão.",
+"loc": [
+[
+"Jogo base, na natureza",
+"Energy Plant"
+]
+],
+"ar": [
+"b"
+],
+"img": "https://www.serebii.net/swordshield/pokemon/889.png",
+"url": "https://www.serebii.net/pokedex-swsh/zamazenta/#location"
+}
+];
+const T={normal:['Normal','#77776a'],fire:['Fogo','#c4511b'],water:['Água','#2f6fc9'],grass:['Planta','#3c8a34'],electric:['Elétrico','#a37a00'],ice:['Gelo','#2b8c96'],fighting:['Lutador','#b0352c'],poison:['Venenoso','#8e3f9c'],ground:['Terra','#96702c'],flying:['Voador','#6a72bd'],psychic:['Psíquico','#d03a6c'],bug:['Inseto','#6d7f12'],rock:['Pedra','#8a7836'],ghost:['Fantasma','#61508c'],dragon:['Dragão','#5038c4'],dark:['Sombrio','#564840'],fairy:['Fada','#c0568f']};
+const G=[['base','Jogo base','Dá para capturar sem nenhuma DLC. Quando a DLC abre outros locais, eles aparecem no cartão.'],['a','The Isle of Armor','Só aparecem na natureza com a primeira DLC.'],['t','The Crown Tundra','Só aparecem na natureza com a segunda DLC.'],['g','Fatores Gigantamax','A espécie existe nos dois jogos, mas a reide Gigantamax só surge nativamente em Shield. Quem joga Sword pode entrar na sua.']];
+const $=i=>document.getElementById(i),KEY='shield-got';
+let got=new Set,db=null,ready=false,f={s:'all',q:'',a:''},tm;
+try{f.s=localStorage.getItem('shield-filter')||'all'}catch{}
+const loadLocal=()=>{try{got=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch{}};
+const row=(t,v)=>v?`<dt>${t}</dt><dd>${v}</dd>`:'';
+$('m').innerHTML=G.map(([k,h,p])=>`<section data-g="${k}"><h2>${h}</h2><p>${p}</p><div class="grid">${D.filter(d=>d.g==k).map(d=>`<article data-id="${d.id}" style="--a:${T[d.t[0]][1]};--b:${T[d.t[1]||d.t[0]][1]}"><div class="top"><div class="pic"><span>${d.n}</span><img loading="lazy" referrerpolicy="no-referrer" alt="${d.name}" src="${d.img}"></div><div><span class="n">Nº ${d.n}</span><h3>${d.name}</h3><div class="ty">${d.t.map(t=>`<b style="--a:${T[t][1]}">${T[t][0]}</b>`).join('')}</div></div></div><dl>${row('Como conseguir',d.how)}${d.loc.map(l=>row(l[0],l[1])).join('')}</dl><div class="ft"><label><input type="checkbox" id="c-${d.id}" disabled>Capturado</label><a href="${d.img}">Imagem</a><a href="${d.url}">Serebii</a></div></article>`).join('')}</div></section>`).join('')+'<p id="none" hidden>Nenhum Pokémon com esses filtros.</p>';
+for(const i of document.querySelectorAll('.pic img')){const ok=()=>i.parentNode.classList.add('ok'),no=()=>i.remove();if(i.complete&&i.naturalWidth)ok();i.onload=ok;i.onerror=no}
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const cards=[...document.querySelectorAll('article')].map(e=>{const d=D.find(x=>x.id==e.dataset.id);return{e,d,c:e.querySelector('input'),x:norm([d.n,d.name,d.how,...d.loc.flat(),...d.t.map(t=>T[t][0])].join(' '))}});
+function draw(){let vis=0;for(const{e,d,c,x}of cards){const g=got.has(d.id);c.checked=g;c.disabled=!ready;e.classList.toggle('got',g);
+const show=(f.s=='all'||(f.s=='yes')==g)&&(!f.a||d.ar.includes(f.a))&&x.includes(norm(f.q.trim()));e.hidden=!show;vis+=show}
+for(const s of document.querySelectorAll('section'))s.hidden=!s.querySelector('article:not([hidden])');
+$('none').hidden=vis>0;const n=cards.filter(k=>got.has(k.d.id)).length;$('num').innerHTML=`${n}<small> de ${D.length} capturados</small>`;
+document.querySelector('#bar i').style.width=n/D.length*100+'%';
+for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.s==f.s)}
+async function mark(id,on,quiet){on?got.add(id):got.delete(id);draw();
+if(!quiet){const t=$('toast');t.firstElementChild.textContent=D.find(d=>d.id==id).name+(on?' capturado':' desmarcado');t.hidden=false;$('undo').onclick=()=>{t.hidden=true;mark(id,!on,true)};clearTimeout(tm);tm=setTimeout(()=>t.hidden=true,5000)}
+if(!db){try{localStorage.setItem(KEY,JSON.stringify([...got]))}catch{$('st').textContent='Não foi possível salvar neste navegador.'}return}
+try{const r=db.doc('captured/'+id);on?await r.set({got:true}):await r.delete();$('st').textContent='Capturas salvas na sua conta.'}catch{on?got.delete(id):got.add(id);draw();$('st').textContent='Não consegui salvar essa marcação. Tente de novo.'}}
+$('m').addEventListener('change',e=>{if(e.target.type=='checkbox')mark(e.target.closest('article').dataset.id,e.target.checked)});
+$('q').oninput=e=>{f.q=e.target.value;draw()};$('area').onchange=e=>{f.a=e.target.value;draw()};
+$('seg').onclick=e=>{const s=e.target.dataset.s;if(s){f.s=s;try{localStorage.setItem('shield-filter',s)}catch{}draw()}};
+draw();
+const local=()=>{if(ready)return;loadLocal();ready=true;$('st').textContent='Capturas salvas só neste navegador.';draw()};
+if(!window.claude?.use)local();else{const w=setTimeout(()=>{$('st').textContent='Ainda carregando suas capturas. Recarregue se demorar.'},10000);
+claude.use('db').then(x=>{if(!x){clearTimeout(w);return local()}db=x;db.collection('captured').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;clearTimeout(w);got=new Set(s.docs.map(d=>d.id));ready=true;$('st').textContent='Capturas salvas na sua conta.';draw()},()=>{clearTimeout(w);$('st').textContent='Não consegui ler suas capturas. Recarregue a página.'})}).catch(()=>{clearTimeout(w);local()})}
+}</script></body></html>
